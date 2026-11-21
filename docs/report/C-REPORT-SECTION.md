@@ -2,9 +2,10 @@
 
 本章记录 C 的成本控制、token 计量与结构化研究辩论实现，以及 NVDA / 2026-11-19 的实时对照。
 补样修订后，Before 与 After 各纳入十个样本；After 的 total token 均值与中位数分别低 7.84%
-和 7.22%。这是一次**对照测量（comparison measurement）**，其 Before 基准是本次对照自跑的
-11-19 Before。所核对的 main 版本 `b88ac95` 在 `requirements.yaml` 中登记的 COST-01
-active baseline 为 NVDA / 2026-11-18（mean 163633.2、median 160664），与本次对照分别列示。
+和 7.22%。本次对照使用同协议下的 11-19 Before（mean 160315.8、median 159615）。
+B 已在 [PR #11](https://github.com/Lukelalalalll/cs5351-group-project/pull/11) 提交将 COST-01
+active baseline 迁至该批次的修改。截至 2026-11-22 核对的 main `c291c94`，PR #11 尚未合并，
+`requirements.yaml` 仍登记 11-18（mean 163633.2、median 160664）；本次对照不使用该旧基线计算降幅。
 
 ## 实现与范围
 
