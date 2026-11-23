@@ -48,10 +48,10 @@ After 失败保留定位，未覆盖原始 `valid` 字段。选择来自 SAMPLE-
 
 ## 基准登记与对照测量
 
-- 截至 2026-11-22 核对的 main `c291c94`，`requirements.yaml` 登记 active baseline 为 NVDA / 2026-11-18，mean 163633.2、median 160664。
+- 截至 2026-11-23 核对的 main `0f0a2ee`，`requirements.yaml` 登记 COST-01 active baseline 为 NVDA / 2026-11-19，mean 160315.8、median 159615。
 - 本次 NVDA / 2026-11-19 对照使用同协议下的十个 Before，mean 160315.8、median 159615。
-- [基线迁移 PR #11](https://github.com/Lukelalalalll/cs5351-group-project/pull/11) 已提出将 active baseline 迁至上述 11-19 Before，并按请求范围核验行情行数；本次核对时尚未合并。
-- 2026-09-01 批次保留为 superseded 历史。
+- [基线迁移 PR #11](https://github.com/Lukelalalalll/cs5351-group-project/pull/11) 已合并，合并版本为 `0f0a2eeb7d7bb3b6df04be6e5f929e7a533de141`；行情完整性判据按请求范围核验行数。
+- 2026-11-18 与 2026-09-01 基线均保留为 superseded 历史。
 
 ## 完整辩论证据与交叉评审
 

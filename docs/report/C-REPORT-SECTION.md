@@ -3,9 +3,10 @@
 本章记录 C 的成本控制、token 计量与结构化研究辩论实现，以及 NVDA / 2026-11-19 的实时对照。
 补样修订后，Before 与 After 各纳入十个样本；After 的 total token 均值与中位数分别低 7.84%
 和 7.22%。本次对照使用同协议下的 11-19 Before（mean 160315.8、median 159615）。
-B 已在 [PR #11](https://github.com/Lukelalalalll/cs5351-group-project/pull/11) 提交将 COST-01
-active baseline 迁至该批次的修改。截至 2026-11-22 核对的 main `c291c94`，PR #11 尚未合并，
-`requirements.yaml` 仍登记 11-18（mean 163633.2、median 160664）；本次对照不使用该旧基线计算降幅。
+[PR #11](https://github.com/Lukelalalalll/cs5351-group-project/pull/11) 已合并，合并版本为
+`0f0a2eeb7d7bb3b6df04be6e5f929e7a533de141`。截至 2026-11-23，main 的 `requirements.yaml`
+已将上述 11-19 Before 登记为 COST-01 active baseline；11-18 与 09-01 基线保留为
+superseded 历史。本次降幅以 11-19 基线计算。
 
 ## 实现与范围
 
@@ -81,7 +82,7 @@ Before 十个有效样本的合计混为同一成本指标。修订前的 Before
 - **输入未完全固定**：Before 的新闻等原始输入未完整 fixture 留存，**Before 不可完整重放**；
   两条补样有行情请求与响应原文，其余八条以运行汇总记录留证。
 - **行情范围**：After 的 252/264 行对应不同请求起始日期；完整性核查应结合实际请求与原始响应。
-- 原 2026-11-18 实验保留为历史证据，不与本组混算；2026-09-01 批次为 superseded 历史。
+- 原 2026-11-18 与 2026-09-01 基线均保留为 superseded 历史，不与本组混算。
 
 ## 人类监督与干预
 

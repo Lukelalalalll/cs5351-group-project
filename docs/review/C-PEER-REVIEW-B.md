@@ -45,3 +45,11 @@
 - **PR #13**：按输入类别设置 freshness limit 与 C 的日期窗口处理职责不同；七天 ticker 新闻适配器仅是本次实验协议，不是应用默认的新鲜度规则。建议 B/D/E 明确 age 相对 `trade_date` 的计算及日历日单位、日期缺失或无效的处理、未来日期的拒绝路径，并补充 age 等于 limit 的边界验证。该 PR 修改需求，尚不构成安全模块实现或图接线完成的证据。
 
 以上为文档及接口复核；原评审快照与复算来源保持不变。
+
+## 2026-11-23 跟进复核
+
+- **基线迁移**：PR #11 已合并至 main `0f0a2eeb7d7bb3b6df04be6e5f929e7a533de141`。COST-01 active baseline 为 NVDA / 2026-11-19，mean 160315.8、median 159615；11-18 与 09-01 保留为 superseded 历史。C 报告与证据索引同步生效状态，实验统计和选择清单不变。
+- **PR #12**：复核当前 head `ad323ae660ecff5f1f6fbcb69f3e7f2a9f2cf9bc`。上一轮指出的 Alternatives 旧句、两份 ADR 的旧 Evidence 段及 Addendum 旧因果句已移除；ADR 002 已分别注明 Before 的相关系数与 After 的 input/total 均值。该 PR 仍未合并。
+- **C-B06**：分别读取 `32d4db8` 与上述当前 head 中的 B 转录，文件 blob 均为 `ae942374e99c10e85f20d08ec4b4f98ff1e641ac`。Annotation 08 仍含前一版遭拒的叙述，未检出 B 所述“What the record shows, and what it does not”段落；请 B 提供包含该修改的提交或永久链接，再确认闭环。
+- **141 行排除说明**：已合并的 COST-01 说明仍称“其余十次均返回 252 行”，并据此断言两条 141 行为不完整抓取。按 `summary_revised.json` 的十个纳入 Before run_id 对照 `MARKET-EVIDENCE.csv`，实际为五条 252 行、五条 264 行。同分析日期、同配置不能证明模型请求范围相同；这两条记录未保存请求范围，因此排除理由应保持为“请求范围及完整性无法独立证实，依审核意见排除并补样”。样本选择和统计无需改变，需求说明请 B 后续修订。
+- **后续职责**：`baseline_supplements` 的 Schema 定义由 E 跟进；PR #13 的需求调整与合并顺序由 B 协调。C 本轮仅同步文档，后续按已明确的安全模块接口配合图接线。
