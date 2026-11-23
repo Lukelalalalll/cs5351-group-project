@@ -53,3 +53,11 @@
 - **C-B06**：分别读取 `32d4db8` 与上述当前 head 中的 B 转录，文件 blob 均为 `ae942374e99c10e85f20d08ec4b4f98ff1e641ac`。Annotation 08 仍含前一版遭拒的叙述，未检出 B 所述“What the record shows, and what it does not”段落；请 B 提供包含该修改的提交或永久链接，再确认闭环。
 - **141 行排除说明**：已合并的 COST-01 说明仍称“其余十次均返回 252 行”，并据此断言两条 141 行为不完整抓取。按 `summary_revised.json` 的十个纳入 Before run_id 对照 `MARKET-EVIDENCE.csv`，实际为五条 252 行、五条 264 行。同分析日期、同配置不能证明模型请求范围相同；这两条记录未保存请求范围，因此排除理由应保持为“请求范围及完整性无法独立证实，依审核意见排除并补样”。样本选择和统计无需改变，需求说明请 B 后续修订。
 - **后续职责**：`baseline_supplements` 的 Schema 定义由 E 跟进；PR #13 的需求调整与合并顺序由 B 协调。C 本轮仅同步文档，后续按已明确的安全模块接口配合图接线。
+
+## 2026-11-23 评审闭环与 CI 修复复核
+
+- **C-B06 已确认**：B 在 [提交 579d044](https://github.com/Lukelalalalll/cs5351-group-project/commit/579d04480356835f49d5d6b6b92c329f3c66959b) 为 Annotation 08 补充“What the record shows, and what it does not”，明确已保存记录不足以证明所述前后对照，收窄到已呈现的要求与最终文件结果。该补充随 PR #12 合并；此前“未找到该段”的定位问题闭环。
+- **141 行说明已确认**：[PR #16](https://github.com/Lukelalalalll/cs5351-group-project/pull/16) 已合并。其五处语义变更均为说明文字，明确缺少请求范围就无法独立判断请求及返回完整性；同日同配置不能证明请求一致。纳入样本、run_id、基线统计及原始记录均未改变，该项评审意见闭环。
+- **需求及 Schema 状态**：核对 main `d1dba4f201b4ee43f883233e2fbbce5279904571`，PR #13 与 #15 均已合并；INV-03 按类别期限检查点时输入，实验七天 ticker 新闻窗口不等于应用默认新鲜度规则。Schema 与 CI 配置已入库，不据此认定安全模块或 C 的图接线已经实现。
+- **Ruff 独立修复**：[PR #17](https://github.com/Lukelalalalll/cs5351-group-project/pull/17)，commit `32e02b00e0c048264bac7c3178d6b6bafef00c22`，仅五份源码的导入、注解和空行清理，修复 I001×2、UP035×3、UP037×3、F401×1。Ruff 0.17.6 全 `src/` 检查通过；该修复版本本地离线测试为 1487 passed、1 skipped、0 failed。
+- **验证与合并状态**：PR #17 的 [GitHub CI](https://github.com/Lukelalalalll/cs5351-group-project/actions/runs/45141022084) 中 Schema Gate、Offline Test Gate、Static Analysis Gate 均通过。本次复核时 #17 尚未合并，不能将其结果写成 main 已全部通过；待维护者合并后，由对应负责人同步技术债和项目状态。
