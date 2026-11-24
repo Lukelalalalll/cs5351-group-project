@@ -182,3 +182,59 @@ deleted test with better manners.
 **Missing invariant.** Distinguish "flaky because the environment is contended" from
 "flaky because the assertion is wrong". Only the second is fixed by changing the
 test — and this one is the first.
+
+## 2026-11-25 — A hand-built API tree that deleted 298 files
+
+**Symptom.** The first commit for `chore/a-governance-docs`, created through the
+GitHub API because `git push` over HTTPS was failing, produced a branch whose tree
+held **only the 10 new files**. Had it been opened as a PR, merging it would have
+deleted every other tracked file in the repository.
+
+**Reproduced.** `git diff --stat origin/main origin/chore/a-governance-docs` printed
+`315 files changed, 966 insertions(+), 55296 deletions(-)`, and
+`git ls-tree -r --name-only origin/chore/a-governance-docs | wc -l` returned `10`
+against `308` on `main`.
+
+**Classification.** Implementation (tooling misuse), caught before the PR existed.
+
+**Root cause.** The trees API needs `base_tree` to preserve files that the change
+does not touch. The tree was built from a list of the 10 new blobs alone, with no
+`base_tree`, so the resulting tree described a repository containing nothing else.
+Passing `--input` with a payload that has both `tree` and `base_tree` is what makes
+the API merge onto the existing tree.
+
+**Fix.** Rebuilt the tree with `base_tree` set to the parent commit (giving 315
+blobs = 308 + 7 new files, + 3 modified) and moved the ref, then verified the diff
+was exactly the 10 intended files with **zero deletions** and that
+`git diff HEAD origin/chore/a-governance-docs` was empty.
+
+**Missing invariant.** Before creating a PR from a hand-built tree (or any
+non-`git push` route), assert **0 deletions and file count == before + new** against
+the parent commit. A 10-file branch with 298 deletions is not a subtle failure; it
+is a checked number away from being caught.
+
+## 2026-11-25 — The README described unbuilt work as done
+
+**Symptom.** `README.md` said "every final decision passes a plain-code checkpoint"
+in the present tense, and listed position-size parsing as in scope, when
+`src/tradingagents/safety/` does not exist on `main` and INV-02 has no
+implementation.
+
+**Reproduced.** `ls src/tradingagents/safety` returns "No such file or directory" on
+`main`; nothing in `src/` parses a position size into a percent.
+
+**Classification.** Contract (the document disagreed with the tree it describes).
+
+**Root cause.** The README was written from the requirements' intent — what the
+project is *meant* to do — rather than from the tree — what it currently does. A
+"three changes" narrative has no slot for "change half-built", so the gap went
+unmarked.
+
+**Fix.** Rewrote the three changes with delivery status inline, and added explicit
+**Implemented** and **Not yet implemented** lists that name FR-05, the guard half of
+INV-01, the consumption half of INV-03, and INV-02 as absent.
+
+**Missing invariant.** A document that describes the system must derive its tense
+from the tree: for every "implemented" claim, name a path or a test that exists on
+`main`. "Specified" and "implemented" are different verbs and must never share a
+sentence.

@@ -15,25 +15,51 @@ A multi-agent stock-analysis pipeline: analyst agents gather data for a ticker,
 bull and bear researchers debate it, a research manager adjudicates, risk analysts
 take a position, and a portfolio manager emits a final rating.
 
-We make **three changes** to the vendored baseline:
+We make **three changes** to the vendored baseline. Each is marked with what is
+actually on `main` today, because not all of it is built yet.
 
-1. **Cost control (COST-01).** Bound spend at the tool-call boundary, not the
-   round boundary: `max_tool_rounds = 8`, `news_article_limit = 8`, three
-   `global_news_queries`. Token usage is metered per agent per LLM call
-   (**FR-04**) and exposed at the end of a run, not only in the CLI.
-2. **Two-phase structured research debate (FR-01, FR-02).** Bull and bear each
-   produce structured idea cards under Osborn's rules (defer judgement, pursue
-   quantity, build on others, combine and improve); the Research Manager adjudicates
-   from the cards. The debate stops on convergence or at `max_debate_rounds`, and
-   records the round count and the termination reason.
-3. **Deterministic safety guard (FR-05, INV-01).** Every final decision passes a
-   plain-code checkpoint before any downstream consumer reads it. No LLM decides
-   whether a decision is safe. `final_rating` is one of `Buy`, `Overweight`,
-   `Hold`, `Underweight`, `Sell`, `REVIEW`; **`REVIEW` is never a tradeable
-   position**.
+1. **Cost control (COST-01, FR-04) — implemented.** Bound spend at the tool-call
+   boundary, not the round boundary: `max_tool_rounds = 8`, `news_article_limit = 8`,
+   three `global_news_queries`. Token usage is metered per agent per LLM call and
+   exposed at the end of a run, not only in the CLI.
+2. **Two-phase structured research debate (FR-01, FR-02) — implemented.** Bull and
+   bear each produce structured idea cards under Osborn's rules (defer judgement,
+   pursue quantity, build on others, combine and improve); the Research Manager
+   adjudicates from the cards. The debate stops on convergence or at
+   `max_debate_rounds`, and records the round count and the termination reason.
+3. **Deterministic safety guard (FR-05, INV-01) — specified, not yet implemented.**
+   The guard will be a plain-code checkpoint that every final decision passes before
+   any downstream consumer reads it, with no LLM deciding whether a decision is
+   safe. It is owned by **D** and lives at `src/tradingagents/safety/`, which does
+   **not exist on `main` yet**. What *is* on `main` is the rating contract: the
+   `final_rating` values are `Buy`, `Overweight`, `Hold`, `Underweight`, `Sell`,
+   `REVIEW`, and **`REVIEW` is never a tradeable position**.
 
-Also in scope: point-in-time input provenance (**INV-03**), position-size parsing
-(**INV-02**), and the governance of the project itself (**GOV-01**).
+### Delivery status
+
+**Implemented (on `main`)**
+
+- **COST-01** — levers 8 / 8 / 3 (`test/offline/test_config_cost.py`).
+- **FR-04** — per-agent, per-call token metering, exposed at the end of a run.
+- **FR-01 / FR-02** — structured cards and the debate termination fields
+  (`test/offline/test_debate_termination.py`).
+- **INV-01 (rating half)** — the six-value rating set and `REVIEW` not being
+  tradeable, in `src/tradingagents/agents/rating.py`
+  (`test/offline/test_rating_invariants.py`).
+- **INV-03 (recording half)** — point-in-time input provenance, PRs #21 and #23
+  (`test/offline/test_inv03_provenance.py`).
+
+**Not yet implemented**
+
+- **FR-05 / INV-01 (guard half)** — the deterministic pre-action checkpoint. There
+  is no `src/tradingagents/safety/` on `main`; this is D's work and it is not built.
+- **INV-03 (consumption half)** — the `REVIEW` decision that reads provenance is
+  produced by D's guard, so it does not exist on `main` yet.
+- **INV-02** — position-size parsing. Specified in `docs/req/requirements.yaml`, with
+  no implementation on `main`.
+
+**GOV-01** — project governance (plan-first, ownership, frozen ids) is implemented as
+the documents in `docs/code-governance/` and `.opencode/`.
 
 ---
 
