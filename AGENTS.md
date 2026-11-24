@@ -131,7 +131,16 @@ For everyone, unless the team agrees otherwise in the open:
 - [.agent/rules.md](.agent/rules.md) — the project covenant.
 - [docs/architecture/](docs/architecture/) — the blueprint and the ADRs in `docs/architecture/adr/`.
 - [docs/status.md](docs/status.md) — frozen values, changes, open questions.
+- [docs/code-governance/structural-constraints.md](docs/code-governance/structural-constraints.md)
+  — module boundaries, the vendor-import rule, the safety guard, frozen paths.
+- [docs/code-governance/verification-constraints.md](docs/code-governance/verification-constraints.md)
+  — the test pyramid, the three CI jobs, the flaky loopback test, who may change `test/offline/`.
+- [docs/code-governance/mcp-tool-manifest.md](docs/code-governance/mcp-tool-manifest.md)
+  — permitted tools and secret handling.
+- [docs/bug-diary.md](docs/bug-diary.md) — real defects and the invariant each exposed.
+- [docs/review-memo.md](docs/review-memo.md) — the review standard and the merged-PR table.
+- [docs/ai-use-log.yaml](docs/ai-use-log.yaml) — the course AI-use log.
+- [.github/PULL_REQUEST_TEMPLATE.md](.github/PULL_REQUEST_TEMPLATE.md) — the PR body we open with.
 
-Not written yet, so not linked: `docs/code-governance/`, `docs/bug-diary.md`,
-`docs/review-memo.md`, `docs/ai-use-log.yaml` and `Report.md`. They are planned —
-do not treat them as missing or invent them.
+Not written yet, so not linked: `Report.md` (the release report). It is planned —
+do not treat it as missing or invent it.

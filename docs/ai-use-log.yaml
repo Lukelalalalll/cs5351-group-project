@@ -1,0 +1,187 @@
+# AI-use log — CS5351 group project
+#
+# One entry per substantive use of an AI coding agent on this project.
+# Schema (every entry must have every field; use null with a reason if unknown):
+#
+#   - student:            which team member is logging
+#     role:               that student's workstream (see AGENTS.md "Ownership")
+#     tool:               the agent/harness used
+#     model:              the model, as reported by the harness
+#     date:               YYYY-MM-DD
+#     task:               what the human asked for, in one line
+#     prompt_summary:     what the prompt actually contained (not the whole text)
+#     agent_produced:     what the agent generated
+#     human_decision:      accepted | rejected | changed  — with what changed
+#     files:              paths the agent produced or edited
+#     would_trust_again:  yes | no | only-with-changes, and why
+#
+# Rule: the log records what the human did with the agent's output, not just what
+# the agent said. An entry with no human_decision is incomplete.
+
+meta:
+  course: CS5351 Agentic Software Engineering
+  repo: cs5351-group-project
+  upstream: TauricResearch TradingAgents @ 9fa1196
+  last_updated: 2026-11-25
+
+entries:
+
+  # ------------------------------------------------------------------ A -----
+  - student: A
+    role: governance / control plane
+    tool: OpenCode
+    model: "not verified — the model id for these sessions is not recorded in the repo"
+    date: 2026-11-24
+    task: Draft the governance control plane (AGENTS.md, Prompt.md, .opencode/, .agent/).
+    prompt_summary: >
+      Asked for an entry-point document plus always-on rules, an ownership matrix
+      keyed by path, and a static launch instruction that forces plan-then-stop.
+      Constraints given: requirement ids frozen, safety guard is plain code, COST-01
+      is 8/8/3, vendored source never reformatted.
+    agent_produced: >
+      AGENTS.md (layout, run instructions, ownership table, invariants, frozen list),
+      Prompt.md (5 sections, staged gates), .opencode/rules.md,
+      .opencode/permissions.jsonc (per-path read/write/owner/approval), .agent/rules.md.
+    human_decision: changed
+    files:
+      - AGENTS.md
+      - Prompt.md
+      - .opencode/rules.md
+      - .opencode/permissions.jsonc
+      - .agent/rules.md
+    would_trust_again: only-with-changes
+    note: >
+      The structure was usable, but the prose needed tightening against the actual
+      tree (e.g. paths listed as "planned" that did not exist). Merged as #18
+      (9da00c5).
+
+  - student: A
+    role: governance / review
+    tool: OpenCode
+    model: "not verified"
+    date: 2026-11-23
+    task: Establish the CI gates and the requirement validator.
+    prompt_summary: >
+      Asked for three PR jobs — schema validation of requirements.yaml, the offline
+      suite, and ruff on src/ — with exact job names, plus a validator script and a
+      JSON schema.
+    agent_produced: >
+      .github/workflows/ci.yml (Schema Gate, Offline Test Gate, Static Analysis Gate),
+      scripts/validate_requirements.py, docs/req/req-schema.json.
+    human_decision: accepted
+    files:
+      - .github/workflows/ci.yml
+      - scripts/validate_requirements.py
+      - docs/req/req-schema.json
+    would_trust_again: yes
+    note: >
+      Merged as #15 (5050189). Later verified that the same three gates run on every
+      PR and that branch protection is NOT enforced — a green run is evidence, not a
+      lock. That limitation is now written down rather than assumed away.
+
+  - student: A
+    role: governance / review
+    tool: OpenCode + gh CLI
+    model: "not verified"
+    date: 2026-11-24
+    task: Review and merge the INV-03 provenance work (#19, #21) under the standard.
+    prompt_summary: >
+      Asked to check each PR against the review standard — state/isDraft/mergeable,
+      all three gates green, requirement id cited, scope confined to the diff — and
+      to merge only when all held.
+    agent_produced: >
+      Pre-merge queries (state, isDraft, mergeable, gh pr checks), merge commands,
+      recorded merge shas (#19 650aabb, #21 3c5dadd), and a handover note naming what
+      could not be verified.
+    human_decision: accepted
+    files: []
+    would_trust_again: yes
+    note: >
+      #19 initially failed to merge because it was a draft while state read OPEN;
+      the check was corrected to include isDraft. This is the origin of the bug-diary
+      entry on drafts.
+
+  - student: A
+    role: governance / review
+    tool: OpenCode + gh CLI
+    model: "not verified"
+    date: 2026-11-25
+    task: Decide what to do with the flaky loopback test.
+    prompt_summary: >
+      Asked whether the intermittent failure in test_chatgpt_auth.py should be skipped
+      to keep CI green, and what policy to write down.
+    agent_produced: >
+      An analysis distinguishing an environment-dependent bind race from a wrong
+      assertion, and a proposed policy: report it, re-run and paste both results,
+      never skip/delete/loosen it, never add a retry to get green.
+    human_decision: accepted
+    files:
+      - docs/code-governance/verification-constraints.md
+      - docs/bug-diary.md
+    would_trust_again: yes
+    note: >
+      The decision not to silence the test is the human's; the agent's contribution
+      was the classification (environment, not logic) and the wording of the policy.
+
+  # ------------------------------------------------------------------ B -----
+  # Empty: B writes their own entries. Not filled in by A or by an agent.
+  - student: B
+    role: requirements / architecture
+    tool: null
+    model: null
+    date: null
+    task: null
+    prompt_summary: null
+    agent_produced: null
+    human_decision: null
+    files: []
+    would_trust_again: null
+    note: PENDING — B to complete.
+
+  # ------------------------------------------------------------------ C -----
+  # Empty: C writes their own entries. C's core work (#7) and evidence package (#8)
+  # are not logged here on C's behalf.
+  - student: C
+    role: implementation / report
+    tool: null
+    model: null
+    date: null
+    task: null
+    prompt_summary: null
+    agent_produced: null
+    human_decision: null
+    files: []
+    would_trust_again: null
+    note: PENDING — C to complete.
+
+  # ------------------------------------------------------------------ D -----
+  # Empty: D writes their own entries. Note the safety guard (src/tradingagents/safety/)
+  # does not exist yet at the time of writing.
+  - student: D
+    role: safety guard
+    tool: null
+    model: null
+    date: null
+    task: null
+    prompt_summary: null
+    agent_produced: null
+    human_decision: null
+    files: []
+    would_trust_again: null
+    note: PENDING — D to complete.
+
+  # ------------------------------------------------------------------ E -----
+  # Empty: E writes their own entries. E's test promotion (#23) is referenced in the
+  # review memo but not logged here on E's behalf.
+  - student: E
+    role: verification / CI
+    tool: null
+    model: null
+    date: null
+    task: null
+    prompt_summary: null
+    agent_produced: null
+    human_decision: null
+    files: []
+    would_trust_again: null
+    note: PENDING — E to complete.

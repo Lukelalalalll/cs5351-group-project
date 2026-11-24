@@ -32,7 +32,7 @@
       "read": true,
       "write": true,
       "owner": "A",
-      "note": "Planned: not yet in the repository."
+      "note": "PR body template; every PR opens with it."
     },
     ".github/workflows/": {
       "read": true,
@@ -88,13 +88,13 @@
       "read": true,
       "write": true,
       "owner": "C",
-      "note": "Planned: report output location; the directory does not exist yet."
+      "note": "Report sections and the INV-03 provenance report."
     },
     "docs/review/": {
       "read": true,
       "write": true,
       "owner": "C",
-      "note": "Planned: review artefacts; the directory does not exist yet."
+      "note": "Cross-review artefacts."
     },
 
     "src/tradingagents/safety/": {
