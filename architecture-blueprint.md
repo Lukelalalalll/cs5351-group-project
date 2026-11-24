@@ -112,7 +112,7 @@ four, and every requirement above lands on one of them.
    there and not to the debate or risk phases.
 3. **Date boundary.** `src/tradingagents/dataflows/date_window.py` is the only place a window is
    computed. `as_of` clamps future data but does not detect stale data, so INV-03
-   needs an added check rather than a change here.
+   needs an added check rather than a change here. See ADR 003.
 4. **Record boundary.** `src/tradingagents/memory/log.py` is the only writer of the decision log, so
    GOV-01's four fields go there rather than into each consumer.
 
