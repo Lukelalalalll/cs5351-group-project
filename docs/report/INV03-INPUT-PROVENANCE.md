@@ -57,6 +57,24 @@ missing_reason:str # "" | tool_error | vendor_unavailable | no_data_available | 
   `time_reliable=false`; `conflict_kept_all` marker is never cleared and always
   forces unreliable.
 
+## Consumer contract (fail-closed) — D's guard
+This section states what the deterministic guard must do when it reads
+`input_provenance`; it is **not** implemented by C's provenance code (C only
+records):
+- If an input's `input_class` is **not a key in `freshness_limits`**, the guard must
+  resolve the run to **REVIEW** (fail closed).
+- The guard must **not** use a default threshold for an unconfigured class and must
+  **not** raise `KeyError` by indexing the limits mapping directly — a missing class
+  is a REVIEW outcome, not a crash.
+
+## Document responsibility
+- This document owns the **field definitions, JSON samples and tool→class mapping**
+  (interface detail).
+- The **decision, rationale and trade-offs** are recorded in the ADR
+  (`docs/review/inv03/ADR-INV03-provenance.md`, Proposed).
+- Interface-only changes update this document; the ADR is revised only when the
+  decision changes.
+
 ## Open items for D/B
 1. **get_prediction_markets**: needs confirmed `input_class`, criticality and
    freshness scope; is the cutoff the implied-probability timestamp or the market's
@@ -66,13 +84,15 @@ missing_reason:str # "" | tool_error | vendor_unavailable | no_data_available | 
 3. **fundamentals freshness basis**: C records `period_end` (real filing date not in
    the visible text). If D wants filing-date freshness, dataflows must expose it
    (frozen → separate approved change).
-4. **macro_latest class**: FRED is window-based in the current contract; if D wants
-   macro freshness, a different PIT macro source/time is needed.
+4. **macro_latest class**: FRED (`get_macro_data`) is a trailing `start..as_of`
+   window with a realtime vintage pin — window-based, out of INV-03. `main` still
+   lists `macro_latest: 45` in `freshness_limits`; PR #22 proposes removing it
+   (pending merge). C produces no `macro_latest` provenance either way.
 
 ## Note
-Tests (E) and this ADR (B) are follow-ups. The targeted/parent-graph checks live
-outside the repo until E lands them; "candidate tests pass" is NOT "added to the
-official suite".
+The pytest test candidate (E) and the ADR (B) are review materials; formal test
+placement and ADR migration are their owners' steps. A passing candidate is a
+provenance check, **not** evidence that the guard's REVIEW behaviour is done.
 
 
 ## Withheld / unavailable notice handling (date_window)
