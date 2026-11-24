@@ -1,13 +1,10 @@
 # 003 — Record point-in-time input provenance for INV-03
 
-- Status: Proposed — not yet accepted
+- Status: Accepted — implemented on main (3c5dadd)
 - Date: 2026-11-24
-- Related: INV-03; `docs/report/INV03-INPUT-PROVENANCE.md` (interface: fields, JSON
-  samples, tool→class map)
+- Related: INV-03, `architecture-blueprint.md`, `docs/report/INV03-INPUT-PROVENANCE.md`
+  (interface: fields, JSON samples, tool→class map)
 
-> For B review. Target on acceptance: `docs/architecture/adr/` (B owns
-> `docs/architecture/`); this file is not yet moved there. Accompanies the
-> safety-critical `graph/setup.py` change (.agent/rules.md §4).
 
 ## Context
 
@@ -59,6 +56,29 @@ REVIEW**:
 - The guard must **not** substitute a default threshold for an unconfigured class,
   and must **not** raise `KeyError` from directly indexing the limits mapping — a
   missing class is a REVIEW outcome, not a crash.
+
+### When a class is configured but the input's time is unusable
+
+INV-03's statement compares an input's age against its class limit and fails closed when the
+class has no limit. Two states fall between those: the input was read but its time cannot be
+trusted, or was read with no time at all. Neither can be shown to be within its limit, so both
+resolve to REVIEW — the fit criterion counts only decisions where the check passed, and a
+comparison that cannot be made is not a pass.
+
+The guard evaluates in this order and stops at the first row that applies:
+
+| state | what the record says | outcome |
+|---|---|---|
+| not read | `available == false` | outside INV-03: no dated value entered the decision. A missing input is a separate concern (FR-05 / INV-01), not a freshness verdict. |
+| read, time untrusted | `available == true`, `time_reliable == false` | REVIEW. The record itself does not trust the time, so neither can a comparison against the limit. This is the state the reducer produces for `conflict_kept_all`. |
+| read, no time | `available == true`, `as_of is null` | REVIEW. `missing_reason` keeps the causes distinct — `withheld_point_in_time` (a `date_window` refusal), `no_vintage` (a successful fetch with no timestamp), `no_reliable_date` (a parse failure) — but all three fail closed. |
+| read, time trusted | `available == true`, `time_reliable == true`, `as_of` present | compare `as_of` against the class limit: within → normal; older → REVIEW. |
+| class has no limit | `input_class` absent from `freshness_limits` | REVIEW, as the section above states. |
+
+The ordering matters. A guard that reached for `as_of` first would find `null` in three of these
+states and would have to invent a rule for it, and the rule it invents is unlikely to be REVIEW.
+Reading `available` and `time_reliable` first makes the fail-closed outcome the default rather
+than a special case.
 
 ### Document responsibility
 
