@@ -41,8 +41,8 @@ missing_reason:str # "" | tool_error | vendor_unavailable | no_data_available | 
 | get_verified_market_snapshot | PIT | market_close | Latest trading row used (validated date) | done |
 | get_fundamentals (profile) | PIT | fundamentals | none → null/no_vintage | done |
 | get_balance_sheet/cashflow/income_statement | PIT | fundamentals | period_end (per period; yfinance CSV empty/Date header or Date column, SEC EDGAR multi-span, Alpha Vantage annual/quarterlyReports.fiscalDateEnding) | done |
-| get_insider_transactions | PIT candidate | **UNRESOLVED** | trade date (no filing date) | deferred (D/B) |
-| get_prediction_markets | PIT candidate | **UNRESOLVED** | implied prob (live) | deferred |
+| get_insider_transactions | not a key input (D) | — | kept as a tool; no provenance | out of scope |
+| get_prediction_markets | not a key input (D) | — | kept as a tool; no provenance | out of scope |
 | get_news / get_global_news | window | — | n/a | out of scope |
 | get_macro_indicators (FRED) | window (range + realtime) | — | n/a | out of scope |
 | get_stock_data / get_indicators | window | — | n/a | out of scope |
@@ -71,28 +71,31 @@ records):
 - This document owns the **field definitions, JSON samples and tool→class mapping**
   (interface detail).
 - The **decision, rationale and trade-offs** are recorded in the ADR
-  (`docs/review/inv03/ADR-INV03-provenance.md`, Proposed).
+  [003-inv03-input-provenance.md](../architecture/adr/003-inv03-input-provenance.md)
+  (Accepted).
 - Interface-only changes update this document; the ADR is revised only when the
   decision changes.
 
 ## Open items for D/B
-1. **get_prediction_markets**: needs confirmed `input_class`, criticality and
-   freshness scope; is the cutoff the implied-probability timestamp or the market's
-   last update? Until confirmed, no formal provenance entry is produced (not
-   silently treated as window).
-2. **get_insider_transactions**: transaction date vs filing date; class/criticality.
+1. **get_prediction_markets**: D decided this is **not a key input** for INV-03; the
+   tool keeps its normal behaviour and produces no provenance entry (not treated as
+   window). No C action pending.
+2. **get_insider_transactions**: D decided this is **not a key input**; the tool
+   keeps its normal behaviour and produces no provenance entry. No C action pending.
 3. **fundamentals freshness basis**: C records `period_end` (real filing date not in
    the visible text). If D wants filing-date freshness, dataflows must expose it
    (frozen → separate approved change).
-4. **macro_latest class**: FRED (`get_macro_data`) is a trailing `start..as_of`
-   window with a realtime vintage pin — window-based, out of INV-03. `main` still
-   lists `macro_latest: 45` in `freshness_limits`; PR #22 proposes removing it
-   (pending merge). C produces no `macro_latest` provenance either way.
+4. **macro/FRED**: `get_macro_data` is a trailing `start..as_of` window with a
+   realtime vintage pin — window-based, out of INV-03. The current
+   `freshness_limits` are `market_close` and `fundamentals` (`macro_latest` was
+   removed in PR #22). C produces no `macro_latest` provenance.
 
 ## Note
-The pytest test candidate (E) and the ADR (B) are review materials; formal test
-placement and ADR migration are their owners' steps. A passing candidate is a
-provenance check, **not** evidence that the guard's REVIEW behaviour is done.
+The formal provenance test is in the offline suite at
+[`test/offline/test_inv03_provenance.py`](../../test/offline/test_inv03_provenance.py).
+It validates provenance recording, the reducer and subgraph→parent propagation; a
+passing run is **not** evidence that the guard's REVIEW behaviour (D) or INV-03 as
+a whole is accepted.
 
 
 ## Withheld / unavailable notice handling (date_window)
@@ -120,8 +123,8 @@ All INV-03 C-side code and this interface doc are included in PR #21
 - `src/tradingagents/agents/analysts/fundamentals_analyst.py` — profile + balance/cashflow/income (yfinance CSV / SEC EDGAR / Alpha Vantage), withheld handling, per-period retention
 - `docs/report/INV03-INPUT-PROVENANCE.md` — this interface handoff (for D)
 
-Review materials in this PR (candidates; not yet in the official suites):
-- [E] pytest test candidate — [docs/review/inv03/test_inv03_provenance.py](../review/inv03/test_inv03_provenance.py);
-  target on acceptance `test/offline/test_inv03_provenance.py` (E owns test/offline).
-- [B] ADR (Proposed) — [docs/review/inv03/ADR-INV03-provenance.md](../review/inv03/ADR-INV03-provenance.md);
-  target on acceptance `docs/architecture/adr/` (B owns docs/architecture/).
+Review materials (now landed on main):
+- [E] formal test — [`test/offline/test_inv03_provenance.py`](../../test/offline/test_inv03_provenance.py),
+  in the offline suite (PR #23).
+- [B] ADR — [`docs/architecture/adr/003-inv03-input-provenance.md`](../architecture/adr/003-inv03-input-provenance.md),
+  Accepted (PR via B's landing; blueprint linking is B's step).
