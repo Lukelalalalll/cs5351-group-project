@@ -43,7 +43,7 @@ single point all of them pass through.
 | INV-01 | `src/tradingagents/agents/rating.py`, `src/tradingagents/agents/schemas.py`, `src/tradingagents/agents/state.py` | the enum exists; add the REVIEW-is-not-tradeable rule where a rating becomes a position |
 | INV-02 | `src/tradingagents/agents/schemas.py`, `src/tradingagents/safety/guard.py` | position_sizing is free text today; parse to a percentage, apply the cap, unparseable resolves to REVIEW |
 | INV-03 | `src/tradingagents/dataflows/date_window.py`, `src/tradingagents/agents/state.py` | `as_of` clamps future data only; a stale-input check belongs at the decision layer |
-| COST-01 | `src/tradingagents/default_config.py`, `src/tradingagents/agents/tools.py` | the three config values are set to 8 / 8 / 3 in `src/tradingagents/default_config.py`; the tool-call budget proposed in ADR 001 is still not implemented |
+| COST-01 | `src/tradingagents/default_config.py`, `src/tradingagents/agents/tools.py` | the three config values are set to 8 / 8 / 3 in `src/tradingagents/default_config.py`; the tool-call budget proposed in [ADR 001](docs/architecture/adr/001-bound-cost-at-tool-calls.md) is still not implemented |
 | GOV-01 | `src/tradingagents/memory/log.py`, `src/tradingagents/agents/state.py` | four provenance fields written in the same commit as the decision |
 
 ## 4. State contract for FR-02
@@ -112,7 +112,7 @@ four, and every requirement above lands on one of them.
    there and not to the debate or risk phases.
 3. **Date boundary.** `src/tradingagents/dataflows/date_window.py` is the only place a window is
    computed. `as_of` clamps future data but does not detect stale data, so INV-03
-   needs an added check rather than a change here. See ADR 003.
+   needs an added check rather than a change here. See [ADR 003](docs/architecture/adr/003-inv03-input-provenance.md).
 4. **Record boundary.** `src/tradingagents/memory/log.py` is the only writer of the decision log, so
    GOV-01's four fields go there rather than into each consumer.
 
@@ -122,7 +122,7 @@ four, and every requirement above lands on one of them.
    `src/tradingagents/graph/setup.py` that already reads the history. The other four layers
    are pinned because a criterion or a downstream agent reads them directly — FR-02 reads
    `count` and the debate state, and the manager agents read the report fields. Compaction
-   therefore cannot invalidate a criterion. See ADR 002.
+   therefore cannot invalidate a criterion. See [ADR 002](docs/architecture/adr/002-context-layers-compaction-and-reinjection.md).
 
 ## 6. Out of scope
 
