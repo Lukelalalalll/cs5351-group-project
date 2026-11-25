@@ -29,7 +29,7 @@ TRADE_DATE = "2026-01-09"
 
 # Enough for every free-text reader: the PM's labelled rating and the trader's
 # closing proposal line.
-TEXT = "Report.\n\n**Rating**: Overweight\n\nFINAL TRANSACTION PROPOSAL: **BUY**"
+TEXT = ("Report.\n\n**Rating**: Overweight\n\nExecutive Summary: The position is 8% of the portfolio.\n\nInvestment Thesis: demand.\n\nFINAL TRANSACTION PROPOSAL: **BUY**")
 
 STRUCTURED = {
     schemas.ResearchPlan: schemas.ResearchPlan(
@@ -37,7 +37,8 @@ STRUCTURED = {
     schemas.TraderProposal: schemas.TraderProposal(action=schemas.TraderAction.BUY, reasoning="r"),
     # The thesis quotes another party's rating; the decision is still the PM's own.
     schemas.PortfolioDecision: schemas.PortfolioDecision(
-        rating=schemas.PortfolioRating.OVERWEIGHT, executive_summary="s",
+        rating=schemas.PortfolioRating.OVERWEIGHT,
+        executive_summary="The position is 8% of the portfolio.",
         investment_thesis="Street consensus rating: Buy (28 of 35 analysts)."),
     schemas.SentimentReport: schemas.SentimentReport(
         overall_band=schemas.SentimentBand.NEUTRAL, overall_score=5.0, confidence="low", narrative="n"),
@@ -103,10 +104,20 @@ class _Client:
 def offline(monkeypatch, tmp_path):
     """Every vendor answers offline; returns the set of router methods called."""
     called: set[str] = set()
+    # Statements are the point-in-time inputs INV-03 judges, so the stub returns
+    # a real yfinance-shaped CSV with a period end on or before the trade date;
+    # the generic "data" string would (correctly) be judged undated and the
+    # deterministic guard would resolve every scripted run to REVIEW.
+    statement_csv = "Date,Value\n2025-09-30,1000\n"
+    statement_methods = {"get_balance_sheet", "get_cashflow", "get_income_statement"}
     for method, vendors in router.VENDOR_METHODS.items():
         for vendor in vendors:
-            monkeypatch.setitem(vendors, vendor,
-                                lambda *a, _m=method, **k: called.add(_m) or f"{_m} data")
+            if method in statement_methods:
+                monkeypatch.setitem(vendors, vendor,
+                                    lambda *a, _m=method, **k: called.add(_m) or statement_csv)
+            else:
+                monkeypatch.setitem(vendors, vendor,
+                                    lambda *a, _m=method, **k: called.add(_m) or f"{_m} data")
     prices = pd.DataFrame({
         "Date": pd.bdate_range(end=TRADE_DATE, periods=60),
         "Open": 100.0, "High": 101.0, "Low": 99.0, "Close": 100.5, "Volume": 1_000_000,
@@ -264,7 +275,10 @@ def test_an_analyst_that_keeps_calling_tools_writes_its_report_at_the_limit(tmp_
     assert len(model.tool_turns) == 3 * 3   # three tool-using analysts, three rounds each
     for key in ("market_report", "news_report", "fundamentals_report"):
         assert final_state[key] == TEXT
-    assert rating == "Overweight"
+    # FR-05: this model never asks for a verified market snapshot, so the run has
+    # no dated market input; the deterministic guard must resolve it to REVIEW
+    # rather than publish a tradeable rating on an input it cannot date.
+    assert rating == "REVIEW"
 
 
 @pytest.mark.unit
