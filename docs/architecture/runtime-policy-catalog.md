@@ -46,20 +46,23 @@ than it appears to.
 
 ## The human gates
 
-Eleven paths carry `human_approval: always`, so the owner's write is a proposal:
+Fifteen paths carry `human_approval: always`, so the owner's write is a proposal:
 
-`AGENTS.md`, `Prompt.md`, `README.md`, `.opencode/`, `.agent/`, `pyproject.toml`,
-`docs/req/`, `src/tradingagents/graph/setup.py`,
-`src/tradingagents/default_config.py`, `src/tradingagents/safety/`, `test/offline/`.
+`AGENTS.md`, `Prompt.md`, `README.md`, `.opencode/`, `.agent/`,
+`architecture-blueprint.md`, `notes/`, `pyproject.toml`, `docs/req/`,
+`src/tradingagents/graph/setup.py`, `src/tradingagents/default_config.py`,
+`src/tradingagents/safety/`, `test/offline/`, `transcripts/`, `docs/evidence/`.
 
-The set is not arbitrary. Each path holds something a requirement depends on: the
-rules, the frozen levers, the graph wiring, the guard, or the oracle. The pattern is
-that a change here can make a claim in `requirements.yaml` false without touching
-`requirements.yaml`, which is exactly what a human reviewer is for.
+Eleven of the fifteen hold something a requirement depends on — the rules, the frozen
+levers, the graph wiring, the guard, the oracle, the registry. The pattern is that a
+change there can make a claim in `requirements.yaml` false without touching
+`requirements.yaml`, which is what a human reviewer is for. The other four hold
+records (`transcripts/`, `docs/evidence/`, `architecture-blueprint.md`, `notes/`), and
+the approval exists so a record is not rewritten after the fact.
 
-Five paths are closed to agents outright — `BASELINE.md`, `transcripts/`,
-`docs/upstream/`, `docs/evidence/`, `src/tradingagents/dataflows/`. Four of the five
-are records; the fifth is the vendored code, which is a record of what was retrieved.
+Three paths are closed to agents outright — `BASELINE.md`, `docs/upstream/`,
+`src/tradingagents/dataflows/`. All three are records of what was retrieved, which is
+why none of them is editable by anyone.
 
 ## What review is standing in for
 
