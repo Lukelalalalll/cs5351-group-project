@@ -7,6 +7,8 @@ We vendored **TradingAgents** (TauricResearch) as our baseline and are changing 
 against ten frozen requirement ids. Upstream code is kept intact; our changes are
 deliberate and small.
 
+**Repository:** <https://github.com/Lukelalalalll/cs5351-group-project>
+
 ---
 
 ## What the project is
@@ -134,14 +136,23 @@ Full statements and fit criteria: `docs/req/requirements.yaml`.
 ## Tests and CI
 
 ```sh
-pytest test/offline            # what we run before committing
+# offline suite (the gate) — no network, no keys
+pytest test/offline
+
+# live tests — real API keys; skipped unless -m integration is given
+pytest test/live -m integration
+
+# full suite — run both: bare pytest runs everything except the integration marker
+pytest
 python3 scripts/validate_requirements.py
 ruff check src/
 ```
 
 `test/conftest.py` blocks the network for every test without the `integration`
-marker, so the offline suite needs no credentials. `test/live/` holds the
-integration tests (real keys) and is not part of the gate.
+marker, so the offline suite needs no credentials. `pyproject.toml` sets
+`testpaths = ["test"]` and `-m "not integration"`, so a bare `pytest` is the
+offline part of the full suite; the live tests in `test/live/` (real DeepSeek key,
+read from `.env`) are the other part and are not part of the CI gate.
 
 CI runs **three jobs on every PR** (`.github/workflows/ci.yml`):
 
@@ -151,6 +162,9 @@ CI runs **three jobs on every PR** (`.github/workflows/ci.yml`):
 
 "Green" means all three pass on the PR's head commit and the PR is mergeable.
 Branch protection is not yet enforced, so the human is still the gate.
+
+The gate design — what each gate must block, and how it is expected to enforce it
+— is recorded in `docs/code-governance/verification-constraints.md`.
 
 ---
 
