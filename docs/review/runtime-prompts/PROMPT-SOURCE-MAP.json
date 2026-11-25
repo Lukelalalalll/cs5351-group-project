@@ -1,0 +1,546 @@
+{
+  "snapshot_not_version": true,
+  "snapshot_note": "Current-version snapshot at a fixed commit; NOT designated v1.0/v1.1.",
+  "repository": "https://github.com/Lukelalalalll/cs5351-group-project",
+  "commit": "6e07af6715ce0f12c31f49689ffe34602fa7d2fa",
+  "blob_permalink_base": "https://github.com/Lukelalalalll/cs5351-group-project/blob/6e07af6715ce0f12c31f49689ffe34602fa7d2fa",
+  "default_output_language": "English",
+  "excluded": {
+    "Prompt.md": "coding-agent launch rule, not a TradingAgents runtime prompt"
+  },
+  "roles": {
+    "market_analyst": {
+      "fragments": [
+        "analyst.system_preamble",
+        "market_analyst.system_message",
+        "turn.take_turn",
+        "turn.WRAP_UP",
+        "context.get_language_instruction",
+        "context.build_instrument_context.ticker_line"
+      ],
+      "tool_schemas": [
+        "tools.get_stock_data",
+        "tools.get_indicators",
+        "tools.get_verified_market_snapshot"
+      ],
+      "structured_output_schema": null,
+      "structured_output_schema_fragment": null
+    },
+    "fundamentals_analyst": {
+      "fragments": [
+        "analyst.system_preamble",
+        "fundamentals_analyst.system_message",
+        "turn.take_turn",
+        "turn.WRAP_UP",
+        "context.get_language_instruction",
+        "context.build_instrument_context.ticker_line"
+      ],
+      "tool_schemas": [
+        "tools.get_fundamentals",
+        "tools.get_balance_sheet",
+        "tools.get_cashflow",
+        "tools.get_income_statement",
+        "tools.get_insider_transactions"
+      ],
+      "structured_output_schema": null,
+      "structured_output_schema_fragment": null
+    },
+    "news_analyst": {
+      "fragments": [
+        "analyst.system_preamble",
+        "news_analyst.system_message",
+        "turn.take_turn",
+        "turn.WRAP_UP",
+        "context.get_language_instruction",
+        "context.build_instrument_context.ticker_line"
+      ],
+      "tool_schemas": [
+        "tools.get_news",
+        "tools.get_global_news",
+        "tools.get_macro_indicators",
+        "tools.get_prediction_markets"
+      ],
+      "structured_output_schema": null,
+      "structured_output_schema_fragment": null
+    },
+    "sentiment_analyst": {
+      "fragments": [
+        "sentiment_analyst.system_preamble",
+        "sentiment_analyst.system_message",
+        "context.get_language_instruction",
+        "structured.NO_EXTERNAL_TOOLS"
+      ],
+      "tool_schemas": [],
+      "structured_output_schema": "src/tradingagents/agents/schemas.py",
+      "structured_output_schema_fragment": "schemas.SentimentReport"
+    },
+    "bull_researcher": {
+      "fragments": [
+        "bull_researcher.prompt",
+        "debate.build_osborn_instructions",
+        "debate_schemas.OSBORN_RULES",
+        "debate.render_prior_cards_block",
+        "context.opponent_argument_or_opening",
+        "context.report_or_absent",
+        "context.get_language_instruction",
+        "context.build_instrument_context.ticker_line",
+        "debate_schemas.ResearcherTurn"
+      ],
+      "tool_schemas": [],
+      "structured_output_schema": "src/tradingagents/agents/researchers/debate_schemas.py",
+      "structured_output_schema_fragment": "debate_schemas.ResearcherTurn"
+    },
+    "bear_researcher": {
+      "fragments": [
+        "bear_researcher.prompt",
+        "bear_researcher._last_bull_block",
+        "debate.build_osborn_instructions",
+        "debate_schemas.OSBORN_RULES",
+        "debate.render_prior_cards_block",
+        "context.opponent_argument_or_opening",
+        "context.report_or_absent",
+        "context.get_language_instruction",
+        "context.build_instrument_context.ticker_line",
+        "debate_schemas.ResearcherTurn"
+      ],
+      "tool_schemas": [],
+      "structured_output_schema": "src/tradingagents/agents/researchers/debate_schemas.py",
+      "structured_output_schema_fragment": "debate_schemas.ResearcherTurn"
+    },
+    "research_manager": {
+      "fragments": [
+        "research_manager.prompt",
+        "research_manager._render_cards_for_manager",
+        "debate_schemas.IdeaCard",
+        "schemas.ResearchPlan",
+        "structured.NO_EXTERNAL_TOOLS",
+        "context.get_language_instruction",
+        "context.build_instrument_context.ticker_line"
+      ],
+      "tool_schemas": [],
+      "structured_output_schema": "src/tradingagents/agents/schemas.py",
+      "structured_output_schema_fragment": "schemas.ResearchPlan"
+    }
+  },
+  "fragments": {
+    "analyst.system_preamble": {
+      "role/doc": "analyst.system_preamble",
+      "source_path": "src/tradingagents/agents/analysts/market_analyst.py",
+      "start_line": 149,
+      "permalink": "https://github.com/Lukelalalalll/cs5351-group-project/blob/6e07af6715ce0f12c31f49689ffe34602fa7d2fa/src/tradingagents/agents/analysts/market_analyst.py#L149",
+      "notes": "Shared ChatPromptTemplate system message used verbatim by market, fundamentals and news analysts. {tool_names}, {current_date}, {instrument_context}, {system_message} are partial-filled below; the last line interpolates the per-analyst system_message. Confirmed identical in market_analyst.py, fundamentals_analyst.py, news_analyst.py."
+    },
+    "market_analyst.system_message": {
+      "role/doc": "market_analyst.system_message",
+      "source_path": "src/tradingagents/agents/analysts/market_analyst.py",
+      "start_line": 112,
+      "permalink": "https://github.com/Lukelalalalll/cs5351-group-project/blob/6e07af6715ce0f12c31f49689ffe34602fa7d2fa/src/tradingagents/agents/analysts/market_analyst.py#L112",
+      "notes": "market analyst role body incl. the 8-indicator menu, verified-snapshot rule and the appended markdown-table line; concatenated with get_language_instruction() (empty for English)."
+    },
+    "fundamentals_analyst.system_message": {
+      "role/doc": "fundamentals_analyst.system_message",
+      "source_path": "src/tradingagents/agents/analysts/fundamentals_analyst.py",
+      "start_line": 285,
+      "permalink": "https://github.com/Lukelalalalll/cs5351-group-project/blob/6e07af6715ce0f12c31f49689ffe34602fa7d2fa/src/tradingagents/agents/analysts/fundamentals_analyst.py#L285",
+      "notes": "fundamentals analyst role body; three concatenated string literals + get_language_instruction()."
+    },
+    "news_analyst.system_message": {
+      "role/doc": "news_analyst.system_message",
+      "source_path": "src/tradingagents/agents/analysts/news_analyst.py",
+      "start_line": 29,
+      "permalink": "https://github.com/Lukelalalalll/cs5351-group-project/blob/6e07af6715ce0f12c31f49689ffe34602fa7d2fa/src/tradingagents/agents/analysts/news_analyst.py#L29",
+      "notes": "news analyst role body; f-string with dynamic {asset_label} (company/asset) + table line + get_language_instruction()."
+    },
+    "sentiment_analyst.system_preamble": {
+      "role/doc": "sentiment_analyst.system_preamble",
+      "source_path": "src/tradingagents/agents/analysts/sentiment_analyst.py",
+      "start_line": 92,
+      "permalink": "https://github.com/Lukelalalalll/cs5351-group-project/blob/6e07af6715ce0f12c31f49689ffe34602fa7d2fa/src/tradingagents/agents/analysts/sentiment_analyst.py#L92",
+      "notes": "Sentiment uses a DIFFERENT system preamble: no {tool_names}; it states 'today is now' for analysis only, injects instrument_context, appends NO_EXTERNAL_TOOLS and then {system_message}. No external tools are bound here."
+    },
+    "sentiment_analyst.system_message": {
+      "role/doc": "sentiment_analyst.system_message",
+      "source_path": "src/tradingagents/agents/analysts/sentiment_analyst.py",
+      "start_line": 130,
+      "permalink": "https://github.com/Lukelalalalll/cs5351-group-project/blob/6e07af6715ce0f12c31f49689ffe34602fa7d2fa/src/tradingagents/agents/analysts/sentiment_analyst.py#L130",
+      "notes": "Assembled per-call via _build_system_message(): blocks news/StockTwits/Reddit are pre-fetched and interpolated; subreddit character line branches on subreddits/default vs crypto; ends with get_language_instruction(). This is the actual system body for sentiment."
+    },
+    "turn.WRAP_UP": {
+      "role/doc": "turn.WRAP_UP",
+      "source_path": "src/tradingagents/agents/analysts/turn.py",
+      "start_line": 7,
+      "permalink": "https://github.com/Lukelalalalll/cs5351-group-project/blob/6e07af6715ce0f12c31f49689ffe34602fa7d2fa/src/tradingagents/agents/analysts/turn.py#L7",
+      "notes": "User message appended when an analyst's tool rounds are exhausted; sent as a HumanMessage (see take_turn)."
+    },
+    "turn.take_turn": {
+      "role/doc": "turn.take_turn",
+      "source_path": "src/tradingagents/agents/analysts/turn.py",
+      "start_line": 13,
+      "permalink": "https://github.com/Lukelalalalll/cs5351-group-project/blob/6e07af6715ce0f12c31f49689ffe34602fa7d2fa/src/tradingagents/agents/analysts/turn.py#L13",
+      "notes": "The tool-loop wrapper for market/fundamentals/news. Branch A: last message == WRAP_UP -> partial tool_names='none; your tool rounds are spent', no tools bound, history re-written as text. Branch B: llm.bind_tools(tools) and invoke; report stays empty while the model calls tools."
+    },
+    "debate.build_osborn_instructions": {
+      "role/doc": "debate.build_osborn_instructions",
+      "source_path": "src/tradingagents/agents/researchers/debate.py",
+      "start_line": 69,
+      "permalink": "https://github.com/Lukelalalalll/cs5351-group-project/blob/6e07af6715ce0f12c31f49689ffe34602fa7d2fa/src/tradingagents/agents/researchers/debate.py#L69",
+      "notes": "Renders OSBORN_RULES + the card cap/length budget. Interpolated into bull & bear prompts as {build_osborn_instructions()} result."
+    },
+    "debate_schemas.OSBORN_RULES": {
+      "role/doc": "debate_schemas.OSBORN_RULES",
+      "source_path": "src/tradingagents/agents/researchers/debate_schemas.py",
+      "start_line": 23,
+      "permalink": "https://github.com/Lukelalalalll/cs5351-group-project/blob/6e07af6715ce0f12c31f49689ffe34602fa7d2fa/src/tradingagents/agents/researchers/debate_schemas.py#L23",
+      "notes": "The four Osborn rule tag->wording map referenced by build_osborn_instructions."
+    },
+    "debate.render_prior_cards_block": {
+      "role/doc": "debate.render_prior_cards_block",
+      "source_path": "src/tradingagents/agents/researchers/debate.py",
+      "start_line": 405,
+      "permalink": "https://github.com/Lukelalalalll/cs5351-group-project/blob/6e07af6715ce0f12c31f49689ffe34602fa7d2fa/src/tradingagents/agents/researchers/debate.py#L405",
+      "notes": "Prior-card context appended in round>=2 only when non-empty; own-side block omitted when max_debate_rounds()<=1. This is a conditional prompt section (branch that changes the actual prompt)."
+    },
+    "bull_researcher.prompt": {
+      "role/doc": "bull_researcher.prompt",
+      "source_path": "src/tradingagents/agents/researchers/bull_researcher.py",
+      "start_line": 51,
+      "permalink": "https://github.com/Lukelalalalll/cs5351-group-project/blob/6e07af6715ce0f12c31f49689ffe34602fa7d2fa/src/tradingagents/agents/researchers/bull_researcher.py#L51",
+      "notes": "Bull turn prompt f-string. DYNAMIC: target_label, build_osborn_instructions(), instrument_context, the four analyst reports (via report_or_absent), debate history, last bear argument (via opponent_argument_or_opening), prior_section. Ends with get_language_instruction()."
+    },
+    "bear_researcher.prompt": {
+      "role/doc": "bear_researcher.prompt",
+      "source_path": "src/tradingagents/agents/researchers/bear_researcher.py",
+      "start_line": 72,
+      "permalink": "https://github.com/Lukelalalalll/cs5351-group-project/blob/6e07af6715ce0f12c31f49689ffe34602fa7d2fa/src/tradingagents/agents/researchers/bear_researcher.py#L72",
+      "notes": "Bear turn prompt f-string. DYNAMIC like bull, plus last_bull_section (omitted when it duplicates history; opening marker when bull has not spoken) and prior_section. Ends with get_language_instruction()."
+    },
+    "bear_researcher._last_bull_block": {
+      "role/doc": "bear_researcher._last_bull_block",
+      "source_path": "src/tradingagents/agents/researchers/bear_researcher.py",
+      "start_line": 22,
+      "permalink": "https://github.com/Lukelalalalll/cs5351-group-project/blob/6e07af6715ce0f12c31f49689ffe34602fa7d2fa/src/tradingagents/agents/researchers/bear_researcher.py#L22",
+      "notes": "Builds/omits the 'Last bull argument:' section - a prompt-changing branch (dedupe vs opening marker)."
+    },
+    "research_manager.prompt": {
+      "role/doc": "research_manager.prompt",
+      "source_path": "src/tradingagents/agents/managers/research_manager.py",
+      "start_line": 202,
+      "permalink": "https://github.com/Lukelalalalll/cs5351-group-project/blob/6e07af6715ce0f12c31f49689ffe34602fa7d2fa/src/tradingagents/agents/managers/research_manager.py#L202",
+      "notes": "Research Manager f-string. DYNAMIC: instrument_context, bull_block, bear_block (rendered idea cards or the 'no structured idea cards' line), history, citation_rule (branches on have_cards), NO_EXTERNAL_TOOLS. Ends with get_language_instruction()."
+    },
+    "research_manager._render_cards_for_manager": {
+      "role/doc": "research_manager._render_cards_for_manager",
+      "source_path": "src/tradingagents/agents/managers/research_manager.py",
+      "start_line": 28,
+      "permalink": "https://github.com/Lukelalalalll/cs5351-group-project/blob/6e07af6715ce0f12c31f49689ffe34602fa7d2fa/src/tradingagents/agents/managers/research_manager.py#L28",
+      "notes": "Branch: empty cards -> explicit 'rely on its prose history' sentence; else render_idea_cards()."
+    },
+    "context.get_language_instruction": {
+      "role/doc": "context.get_language_instruction",
+      "source_path": "src/tradingagents/agents/context.py",
+      "start_line": 14,
+      "permalink": "https://github.com/Lukelalalalll/cs5351-group-project/blob/6e07af6715ce0f12c31f49689ffe34602fa7d2fa/src/tradingagents/agents/context.py#L14",
+      "notes": "Returns '' for English (default), else a 'Write your entire response in <lang> ...' sentence. Appended to every analyst/researcher/RM prompt. The empty-string default means English prompts carry no extra tokens."
+    },
+    "context.opponent_argument_or_opening": {
+      "role/doc": "context.opponent_argument_or_opening",
+      "source_path": "src/tradingagents/agents/context.py",
+      "start_line": 37,
+      "permalink": "https://github.com/Lukelalalalll/cs5351-group-project/blob/6e07af6715ce0f12c31f49689ffe34602fa7d2fa/src/tradingagents/agents/context.py#L37",
+      "notes": "Opening marker injected as 'last opponent argument' when the opponent hasn't spoken - changes the prompt, prevents fabricated rebuttal."
+    },
+    "context.report_or_absent": {
+      "role/doc": "context.report_or_absent",
+      "source_path": "src/tradingagents/agents/context.py",
+      "start_line": 190,
+      "permalink": "https://github.com/Lukelalalalll/cs5351-group-project/blob/6e07af6715ce0f12c31f49689ffe34602fa7d2fa/src/tradingagents/agents/context.py#L190",
+      "notes": "Marker injected for a missing analyst report in bull/bear prompts; prevents absence reading as an empty finding."
+    },
+    "context.build_instrument_context.ticker_line": {
+      "role/doc": "context.build_instrument_context.ticker_line",
+      "source_path": "src/tradingagents/agents/context.py",
+      "start_line": 128,
+      "permalink": "https://github.com/Lukelalalalll/cs5351-group-project/blob/6e07af6715ce0f12c31f49689ffe34602fa7d2fa/src/tradingagents/agents/context.py#L128",
+      "notes": "Static core of the instrument-context block injected as {instrument_context}. build_instrument_context then appends 'Resolved identity: ...' (company name/sector/industry/exchange, historical vs live branches) and a crypto note. Dynamic values come from state['instrument_context'] computed at run start (see get_instrument_context_from_state)."
+    },
+    "structured.NO_EXTERNAL_TOOLS": {
+      "role/doc": "structured.NO_EXTERNAL_TOOLS",
+      "source_path": "src/tradingagents/agents/structured.py",
+      "start_line": 38,
+      "permalink": "https://github.com/Lukelalalalll/cs5351-group-project/blob/6e07af6715ce0f12c31f49689ffe34602fa7d2fa/src/tradingagents/agents/structured.py#L38",
+      "notes": "Sentence appended to sentiment and research-manager prompts; also the reason those agents bind no tools."
+    },
+    "debate_schemas.IdeaCard": {
+      "role/doc": "debate_schemas.IdeaCard",
+      "source_path": "src/tradingagents/agents/researchers/debate_schemas.py",
+      "start_line": 51,
+      "permalink": "https://github.com/Lukelalalalll/cs5351-group-project/blob/6e07af6715ce0f12c31f49689ffe34602fa7d2fa/src/tradingagents/agents/researchers/debate_schemas.py#L51",
+      "notes": "Pydantic schema passed to the model as structured output for bull/bear turns (ResearcherTurn.cards), NOT prose. Field descriptions are model-visible."
+    },
+    "debate_schemas.ResearcherTurn": {
+      "role/doc": "debate_schemas.ResearcherTurn",
+      "source_path": "src/tradingagents/agents/researchers/debate_schemas.py",
+      "start_line": 106,
+      "permalink": "https://github.com/Lukelalalalll/cs5351-group-project/blob/6e07af6715ce0f12c31f49689ffe34602fa7d2fa/src/tradingagents/agents/researchers/debate_schemas.py#L106",
+      "notes": "Structured-output schema bound with llm.with_structured_output(ResearcherTurn, include_raw=True) in debate.bind_turn_schema. argument+cards are returned as ONE model call. Separate from the prose prompt."
+    },
+    "schemas.ResearchPlan": {
+      "role/doc": "schemas.ResearchPlan",
+      "source_path": "src/tradingagents/agents/schemas.py",
+      "start_line": 95,
+      "permalink": "https://github.com/Lukelalalalll/cs5351-group-project/blob/6e07af6715ce0f12c31f49689ffe34602fa7d2fa/src/tradingagents/agents/schemas.py#L95",
+      "notes": "Structured-output schema for the Research Manager; bound via _bind_plan_with_raw -> with_structured_output(ResearchPlan, include_raw=True). Field descriptions are model-visible. Rendered back to markdown by render_research_plan when parsed."
+    },
+    "schemas.SentimentReport": {
+      "role/doc": "schemas.SentimentReport",
+      "source_path": "src/tradingagents/agents/schemas.py",
+      "start_line": 311,
+      "permalink": "https://github.com/Lukelalalalll/cs5351-group-project/blob/6e07af6715ce0f12c31f49689ffe34602fa7d2fa/src/tradingagents/agents/schemas.py#L311",
+      "notes": "Structured-output schema for the Sentiment Analyst; bound via structured.bind_structured(llm, SentimentReport, ...). Separate from the prose prompt; render_sentiment_report prepends a deterministic header."
+    },
+    "tools.get_stock_data": {
+      "role/doc": "tools.get_stock_data",
+      "source_path": "src/tradingagents/agents/tools.py",
+      "start_line": 19,
+      "end_line": 39,
+      "def_line": 20,
+      "permalink": "https://github.com/Lukelalalalll/cs5351-group-project/blob/6e07af6715ce0f12c31f49689ffe34602fa7d2fa/src/tradingagents/agents/tools.py#L20",
+      "verbatim": "@tool\ndef get_stock_data(\n    symbol: Annotated[str, InjectedState(\"company_of_interest\")],\n    start_date: Annotated[str, \"Start date in yyyy-mm-dd format\"],\n    end_date: Annotated[str, \"End date in yyyy-mm-dd format\"],\n    trade_date: Annotated[str, InjectedState(\"trade_date\")] = \"\",\n) -> str:\n    \"\"\"\n    Retrieve stock price data (OHLCV) for the instrument under analysis.\n    Uses the configured core_stock_apis vendor.\n    Args:\n        start_date (str): Start date in yyyy-mm-dd format\n        end_date (str): End date in yyyy-mm-dd format\n    Returns:\n        str: A formatted dataframe containing the price data for the instrument over the date range.\n    \"\"\"\n    try:\n        start_date, end_date = as_of_window(start_date, end_date, trade_date)\n    except ValueError as e:\n        return str(e)\n    return route_to_vendor(\"get_stock_data\", symbol, start_date, end_date)",
+      "kind": "tool source definition (framework converts to model-visible JSON schema at bind_tools; not the raw schema)",
+      "injected_state_args": [
+        "symbol",
+        "trade_date"
+      ],
+      "model_provided_args": [
+        "start_date",
+        "end_date"
+      ],
+      "notes": "Python tool definition from the repo: decorator, full signature, Annotated params, docstring and body. At runtime llm.bind_tools derives the model-visible schema (name + Annotated descriptions + docstring); InjectedState(...) params are injected from graph state and are NOT provided by the model."
+    },
+    "tools.get_indicators": {
+      "role/doc": "tools.get_indicators",
+      "source_path": "src/tradingagents/agents/tools.py",
+      "start_line": 42,
+      "end_line": 70,
+      "def_line": 43,
+      "permalink": "https://github.com/Lukelalalalll/cs5351-group-project/blob/6e07af6715ce0f12c31f49689ffe34602fa7d2fa/src/tradingagents/agents/tools.py#L43",
+      "verbatim": "@tool\ndef get_indicators(\n    symbol: Annotated[str, InjectedState(\"company_of_interest\")],\n    indicator: Annotated[str, \"technical indicator to get the analysis and report of\"],\n    curr_date: Annotated[str, \"The current trading date you are trading on, YYYY-mm-dd\"],\n    look_back_days: Annotated[int, \"how many days to look back\"] = 30,\n    trade_date: Annotated[str, InjectedState(\"trade_date\")] = \"\",\n) -> str:\n    \"\"\"\n    Retrieve a single technical indicator for the instrument under analysis.\n    Uses the configured technical_indicators vendor.\n    Args:\n        indicator (str): A single technical indicator name, e.g. 'rsi', 'macd'. Call this tool once per indicator.\n        curr_date (str): The current trading date you are trading on, YYYY-mm-dd\n        look_back_days (int): How many days to look back, default is 30\n    Returns:\n        str: A formatted dataframe containing the technical indicators for the instrument and indicator.\n    \"\"\"\n    # LLMs sometimes pass multiple indicators as a comma-separated string;\n    # split and process each individually.\n    curr_date = as_of(curr_date, trade_date)\n    indicators = [i.strip().lower() for i in indicator.split(\",\") if i.strip()]\n    results = []\n    for ind in indicators:\n        try:\n            results.append(route_to_vendor(\"get_indicators\", symbol, ind, curr_date, look_back_days))\n        except ValueError as e:\n            results.append(str(e))\n    return \"\\n\\n\".join(results)",
+      "kind": "tool source definition (framework converts to model-visible JSON schema at bind_tools; not the raw schema)",
+      "injected_state_args": [
+        "symbol",
+        "trade_date"
+      ],
+      "model_provided_args": [
+        "indicator",
+        "curr_date",
+        "look_back_days"
+      ],
+      "notes": "Python tool definition from the repo: decorator, full signature, Annotated params, docstring and body. At runtime llm.bind_tools derives the model-visible schema (name + Annotated descriptions + docstring); InjectedState(...) params are injected from graph state and are NOT provided by the model."
+    },
+    "tools.get_verified_market_snapshot": {
+      "role/doc": "tools.get_verified_market_snapshot",
+      "source_path": "src/tradingagents/agents/tools.py",
+      "start_line": 73,
+      "end_line": 95,
+      "def_line": 74,
+      "permalink": "https://github.com/Lukelalalalll/cs5351-group-project/blob/6e07af6715ce0f12c31f49689ffe34602fa7d2fa/src/tradingagents/agents/tools.py#L74",
+      "verbatim": "@tool\ndef get_verified_market_snapshot(\n    symbol: Annotated[str, InjectedState(\"company_of_interest\")],\n    curr_date: Annotated[str, \"the current trading date, YYYY-mm-dd\"],\n    look_back_days: Annotated[\n        int, \"number of recent trading rows to include for sanity-checking\"\n    ] = 30,\n    trade_date: Annotated[str, InjectedState(\"trade_date\")] = \"\",\n) -> str:\n    \"\"\"Deterministic verification snapshot for exact market-data claims.\n\n    Returns the latest OHLCV row on or before curr_date, common technical\n    indicators, and recent closes. Call this before making exact claims about\n    price levels, Bollinger bands, RSI, MACD, moving averages, support /\n    resistance, or historical comparisons, and treat it as the source of truth.\n    \"\"\"\n    # An exception out of a tool would end the run.\n    try:\n        return build_verified_market_snapshot(symbol, as_of(curr_date, trade_date), look_back_days)\n    except VendorUnavailableError as exc:\n        return vendor_unavailable(\"get_verified_market_snapshot\", exc)\n    except NoMarketDataError as exc:\n        return no_data_available(exc)",
+      "kind": "tool source definition (framework converts to model-visible JSON schema at bind_tools; not the raw schema)",
+      "injected_state_args": [
+        "symbol",
+        "trade_date"
+      ],
+      "model_provided_args": [
+        "curr_date",
+        "look_back_days"
+      ],
+      "notes": "Python tool definition from the repo: decorator, full signature, Annotated params, docstring and body. At runtime llm.bind_tools derives the model-visible schema (name + Annotated descriptions + docstring); InjectedState(...) params are injected from graph state and are NOT provided by the model."
+    },
+    "tools.get_fundamentals": {
+      "role/doc": "tools.get_fundamentals",
+      "source_path": "src/tradingagents/agents/tools.py",
+      "start_line": 98,
+      "end_line": 112,
+      "def_line": 99,
+      "permalink": "https://github.com/Lukelalalalll/cs5351-group-project/blob/6e07af6715ce0f12c31f49689ffe34602fa7d2fa/src/tradingagents/agents/tools.py#L99",
+      "verbatim": "@tool\ndef get_fundamentals(\n    ticker: Annotated[str, InjectedState(\"company_of_interest\")],\n    curr_date: Annotated[str, \"current date you are trading at, yyyy-mm-dd\"],\n    trade_date: Annotated[str, InjectedState(\"trade_date\")] = \"\",\n) -> str:\n    \"\"\"\n    Retrieve comprehensive fundamental data for the instrument under analysis.\n    Uses the configured fundamental_data vendor.\n    Args:\n        curr_date (str): Current date you are trading at, yyyy-mm-dd\n    Returns:\n        str: A formatted report containing comprehensive fundamental data\n    \"\"\"\n    return route_to_vendor(\"get_fundamentals\", ticker, as_of(curr_date, trade_date))",
+      "kind": "tool source definition (framework converts to model-visible JSON schema at bind_tools; not the raw schema)",
+      "injected_state_args": [
+        "ticker",
+        "trade_date"
+      ],
+      "model_provided_args": [
+        "curr_date"
+      ],
+      "notes": "Python tool definition from the repo: decorator, full signature, Annotated params, docstring and body. At runtime llm.bind_tools derives the model-visible schema (name + Annotated descriptions + docstring); InjectedState(...) params are injected from graph state and are NOT provided by the model."
+    },
+    "tools.get_balance_sheet": {
+      "role/doc": "tools.get_balance_sheet",
+      "source_path": "src/tradingagents/agents/tools.py",
+      "start_line": 115,
+      "end_line": 131,
+      "def_line": 116,
+      "permalink": "https://github.com/Lukelalalalll/cs5351-group-project/blob/6e07af6715ce0f12c31f49689ffe34602fa7d2fa/src/tradingagents/agents/tools.py#L116",
+      "verbatim": "@tool\ndef get_balance_sheet(\n    ticker: Annotated[str, InjectedState(\"company_of_interest\")],\n    freq: Annotated[Literal[\"annual\", \"quarterly\"], \"reporting frequency\"] = \"quarterly\",\n    curr_date: Annotated[str, \"current date you are trading at, yyyy-mm-dd\"] = None,\n    trade_date: Annotated[str, InjectedState(\"trade_date\")] = \"\",\n) -> str:\n    \"\"\"\n    Retrieve balance sheet data for the instrument under analysis.\n    Uses the configured fundamental_data vendor.\n    Args:\n        freq (str): Reporting frequency: annual/quarterly (default quarterly)\n        curr_date (str): Current date you are trading at, yyyy-mm-dd\n    Returns:\n        str: A formatted report containing balance sheet data\n    \"\"\"\n    return route_to_vendor(\"get_balance_sheet\", ticker, freq, as_of(curr_date, trade_date))",
+      "kind": "tool source definition (framework converts to model-visible JSON schema at bind_tools; not the raw schema)",
+      "injected_state_args": [
+        "ticker",
+        "trade_date"
+      ],
+      "model_provided_args": [
+        "freq",
+        "curr_date"
+      ],
+      "notes": "Python tool definition from the repo: decorator, full signature, Annotated params, docstring and body. At runtime llm.bind_tools derives the model-visible schema (name + Annotated descriptions + docstring); InjectedState(...) params are injected from graph state and are NOT provided by the model."
+    },
+    "tools.get_cashflow": {
+      "role/doc": "tools.get_cashflow",
+      "source_path": "src/tradingagents/agents/tools.py",
+      "start_line": 134,
+      "end_line": 150,
+      "def_line": 135,
+      "permalink": "https://github.com/Lukelalalalll/cs5351-group-project/blob/6e07af6715ce0f12c31f49689ffe34602fa7d2fa/src/tradingagents/agents/tools.py#L135",
+      "verbatim": "@tool\ndef get_cashflow(\n    ticker: Annotated[str, InjectedState(\"company_of_interest\")],\n    freq: Annotated[Literal[\"annual\", \"quarterly\"], \"reporting frequency\"] = \"quarterly\",\n    curr_date: Annotated[str, \"current date you are trading at, yyyy-mm-dd\"] = None,\n    trade_date: Annotated[str, InjectedState(\"trade_date\")] = \"\",\n) -> str:\n    \"\"\"\n    Retrieve cash flow statement data for the instrument under analysis.\n    Uses the configured fundamental_data vendor.\n    Args:\n        freq (str): Reporting frequency: annual/quarterly (default quarterly)\n        curr_date (str): Current date you are trading at, yyyy-mm-dd\n    Returns:\n        str: A formatted report containing cash flow statement data\n    \"\"\"\n    return route_to_vendor(\"get_cashflow\", ticker, freq, as_of(curr_date, trade_date))",
+      "kind": "tool source definition (framework converts to model-visible JSON schema at bind_tools; not the raw schema)",
+      "injected_state_args": [
+        "ticker",
+        "trade_date"
+      ],
+      "model_provided_args": [
+        "freq",
+        "curr_date"
+      ],
+      "notes": "Python tool definition from the repo: decorator, full signature, Annotated params, docstring and body. At runtime llm.bind_tools derives the model-visible schema (name + Annotated descriptions + docstring); InjectedState(...) params are injected from graph state and are NOT provided by the model."
+    },
+    "tools.get_income_statement": {
+      "role/doc": "tools.get_income_statement",
+      "source_path": "src/tradingagents/agents/tools.py",
+      "start_line": 153,
+      "end_line": 169,
+      "def_line": 154,
+      "permalink": "https://github.com/Lukelalalalll/cs5351-group-project/blob/6e07af6715ce0f12c31f49689ffe34602fa7d2fa/src/tradingagents/agents/tools.py#L154",
+      "verbatim": "@tool\ndef get_income_statement(\n    ticker: Annotated[str, InjectedState(\"company_of_interest\")],\n    freq: Annotated[Literal[\"annual\", \"quarterly\"], \"reporting frequency\"] = \"quarterly\",\n    curr_date: Annotated[str, \"current date you are trading at, yyyy-mm-dd\"] = None,\n    trade_date: Annotated[str, InjectedState(\"trade_date\")] = \"\",\n) -> str:\n    \"\"\"\n    Retrieve income statement data for the instrument under analysis.\n    Uses the configured fundamental_data vendor.\n    Args:\n        freq (str): Reporting frequency: annual/quarterly (default quarterly)\n        curr_date (str): Current date you are trading at, yyyy-mm-dd\n    Returns:\n        str: A formatted report containing income statement data\n    \"\"\"\n    return route_to_vendor(\"get_income_statement\", ticker, freq, as_of(curr_date, trade_date))",
+      "kind": "tool source definition (framework converts to model-visible JSON schema at bind_tools; not the raw schema)",
+      "injected_state_args": [
+        "ticker",
+        "trade_date"
+      ],
+      "model_provided_args": [
+        "freq",
+        "curr_date"
+      ],
+      "notes": "Python tool definition from the repo: decorator, full signature, Annotated params, docstring and body. At runtime llm.bind_tools derives the model-visible schema (name + Annotated descriptions + docstring); InjectedState(...) params are injected from graph state and are NOT provided by the model."
+    },
+    "tools.get_news": {
+      "role/doc": "tools.get_news",
+      "source_path": "src/tradingagents/agents/tools.py",
+      "start_line": 172,
+      "end_line": 192,
+      "def_line": 173,
+      "permalink": "https://github.com/Lukelalalalll/cs5351-group-project/blob/6e07af6715ce0f12c31f49689ffe34602fa7d2fa/src/tradingagents/agents/tools.py#L173",
+      "verbatim": "@tool\ndef get_news(\n    ticker: Annotated[str, InjectedState(\"company_of_interest\")],\n    start_date: Annotated[str, \"Start date in yyyy-mm-dd format\"],\n    end_date: Annotated[str, \"End date in yyyy-mm-dd format\"],\n    trade_date: Annotated[str, InjectedState(\"trade_date\")] = \"\",\n) -> str:\n    \"\"\"\n    Retrieve news data for the instrument under analysis.\n    Uses the configured news_data vendor.\n    Args:\n        start_date (str): Start date in yyyy-mm-dd format\n        end_date (str): End date in yyyy-mm-dd format\n    Returns:\n        str: A formatted string containing news data\n    \"\"\"\n    try:\n        start_date, end_date = as_of_window(start_date, end_date, trade_date)\n    except ValueError as e:\n        return str(e)\n    return route_to_vendor(\"get_news\", ticker, start_date, end_date)",
+      "kind": "tool source definition (framework converts to model-visible JSON schema at bind_tools; not the raw schema)",
+      "injected_state_args": [
+        "ticker",
+        "trade_date"
+      ],
+      "model_provided_args": [
+        "start_date",
+        "end_date"
+      ],
+      "notes": "Python tool definition from the repo: decorator, full signature, Annotated params, docstring and body. At runtime llm.bind_tools derives the model-visible schema (name + Annotated descriptions + docstring); InjectedState(...) params are injected from graph state and are NOT provided by the model."
+    },
+    "tools.get_global_news": {
+      "role/doc": "tools.get_global_news",
+      "source_path": "src/tradingagents/agents/tools.py",
+      "start_line": 195,
+      "end_line": 216,
+      "def_line": 196,
+      "permalink": "https://github.com/Lukelalalalll/cs5351-group-project/blob/6e07af6715ce0f12c31f49689ffe34602fa7d2fa/src/tradingagents/agents/tools.py#L196",
+      "verbatim": "@tool\ndef get_global_news(\n    curr_date: Annotated[str, \"Current date in yyyy-mm-dd format\"],\n    look_back_days: Annotated[int | None, \"Days to look back; omit to use the configured default\"] = None,\n    limit: Annotated[int | None, \"Max articles to return; omit to use the configured default\"] = None,\n    trade_date: Annotated[str, InjectedState(\"trade_date\")] = \"\",\n) -> str:\n    \"\"\"\n    Retrieve global news data.\n    Uses the configured news_data vendor. Defaults for look_back_days and\n    limit come from DEFAULT_CONFIG (global_news_lookback_days,\n    global_news_article_limit); pass explicit values to override.\n\n    Args:\n        curr_date (str): Current date in yyyy-mm-dd format\n        look_back_days (int): Number of days to look back; omit to inherit config\n        limit (int): Maximum number of articles to return; omit to inherit config\n\n    Returns:\n        str: A formatted string containing global news data\n    \"\"\"\n    return route_to_vendor(\"get_global_news\", as_of(curr_date, trade_date), look_back_days, limit)",
+      "kind": "tool source definition (framework converts to model-visible JSON schema at bind_tools; not the raw schema)",
+      "injected_state_args": [
+        "trade_date"
+      ],
+      "model_provided_args": [
+        "curr_date",
+        "look_back_days",
+        "limit"
+      ],
+      "notes": "Python tool definition from the repo: decorator, full signature, Annotated params, docstring and body. At runtime llm.bind_tools derives the model-visible schema (name + Annotated descriptions + docstring); InjectedState(...) params are injected from graph state and are NOT provided by the model."
+    },
+    "tools.get_insider_transactions": {
+      "role/doc": "tools.get_insider_transactions",
+      "source_path": "src/tradingagents/agents/tools.py",
+      "start_line": 219,
+      "end_line": 230,
+      "def_line": 220,
+      "permalink": "https://github.com/Lukelalalalll/cs5351-group-project/blob/6e07af6715ce0f12c31f49689ffe34602fa7d2fa/src/tradingagents/agents/tools.py#L220",
+      "verbatim": "@tool\ndef get_insider_transactions(\n    ticker: Annotated[str, InjectedState(\"company_of_interest\")],\n    trade_date: Annotated[str, InjectedState(\"trade_date\")] = \"\",\n) -> str:\n    \"\"\"\n    Retrieve insider transaction information about a company.\n    Uses the configured news_data vendor.\n    Returns:\n        str: A report of insider transaction data\n    \"\"\"\n    return route_to_vendor(\"get_insider_transactions\", ticker, trade_date or None)",
+      "kind": "tool source definition (framework converts to model-visible JSON schema at bind_tools; not the raw schema)",
+      "injected_state_args": [
+        "ticker",
+        "trade_date"
+      ],
+      "model_provided_args": [],
+      "notes": "Python tool definition from the repo: decorator, full signature, Annotated params, docstring and body. At runtime llm.bind_tools derives the model-visible schema (name + Annotated descriptions + docstring); InjectedState(...) params are injected from graph state and are NOT provided by the model."
+    },
+    "tools.get_macro_indicators": {
+      "role/doc": "tools.get_macro_indicators",
+      "source_path": "src/tradingagents/agents/tools.py",
+      "start_line": 233,
+      "end_line": 269,
+      "def_line": 234,
+      "permalink": "https://github.com/Lukelalalalll/cs5351-group-project/blob/6e07af6715ce0f12c31f49689ffe34602fa7d2fa/src/tradingagents/agents/tools.py#L234",
+      "verbatim": "@tool\ndef get_macro_indicators(\n    indicator: Annotated[\n        str,\n        \"Macro indicator: a friendly alias such as 'cpi', 'core_pce', \"\n        \"'unemployment', 'fed_funds_rate', '10y_treasury', 'yield_curve', \"\n        \"'real_gdp', 'vix', euro-area aliases such as 'ecb_deposit_rate', \"\n        \"'euro_hicp', 'euro_core_hicp', 'euro_real_gdp', 'germany_10y', \"\n        \"'france_10y', 'eur_usd', or a raw FRED series ID such as 'CPIAUCSL'.\",\n    ],\n    curr_date: Annotated[str, \"Current date in yyyy-mm-dd format; the end of the window\"],\n    look_back_days: Annotated[\n        int | None, \"Trailing window length in days; omit for a 1-year window\"\n    ] = None,\n    trade_date: Annotated[str, InjectedState(\"trade_date\")] = \"\",\n) -> str:\n    \"\"\"\n    Retrieve a macroeconomic indicator time series from FRED (Federal Reserve\n    Economic Data): policy rates, Treasury yields, inflation, labor, and growth,\n    for the US and, through FRED's mirrored series, the euro area.\n    Returns the series title, units, frequency, the latest value, the change\n    over the window, and a recent observation table. Uses the configured\n    macro_data vendor.\n\n    Args:\n        indicator (str): Friendly alias or raw FRED series ID\n        curr_date (str): Current date in yyyy-mm-dd format\n        look_back_days (int): Trailing window length; omit for a 1-year window\n\n    Returns:\n        str: A formatted markdown report of the macro series\n    \"\"\"\n    return provider_fixtures.tool_text(\n        \"macro\",\n        f\"{indicator}|{as_of(curr_date, trade_date)}|{look_back_days}\",\n        lambda: route_to_vendor(\"get_macro_indicators\", indicator, as_of(curr_date, trade_date), look_back_days),\n    )",
+      "kind": "tool source definition (framework converts to model-visible JSON schema at bind_tools; not the raw schema)",
+      "injected_state_args": [
+        "trade_date"
+      ],
+      "model_provided_args": [
+        "indicator",
+        "curr_date",
+        "look_back_days"
+      ],
+      "notes": "Python tool definition from the repo: decorator, full signature, Annotated params, docstring and body. At runtime llm.bind_tools derives the model-visible schema (name + Annotated descriptions + docstring); InjectedState(...) params are injected from graph state and are NOT provided by the model."
+    },
+    "tools.get_prediction_markets": {
+      "role/doc": "tools.get_prediction_markets",
+      "source_path": "src/tradingagents/agents/tools.py",
+      "start_line": 272,
+      "end_line": 300,
+      "def_line": 273,
+      "permalink": "https://github.com/Lukelalalalll/cs5351-group-project/blob/6e07af6715ce0f12c31f49689ffe34602fa7d2fa/src/tradingagents/agents/tools.py#L273",
+      "verbatim": "@tool\ndef get_prediction_markets(\n    topic: Annotated[\n        str,\n        \"Event topic/keyword, e.g. 'Fed rate cut', 'recession 2026', \"\n        \"'US election', or a sector/company event.\",\n    ],\n    limit: Annotated[int | None, \"Max markets to return; omit for a default of 6\"] = None,\n    trade_date: Annotated[str, InjectedState(\"trade_date\")] = \"\",\n) -> str:\n    \"\"\"\n    Retrieve live, market-implied probabilities for forward-looking events from\n    prediction markets (Polymarket): Fed decisions, recession, elections,\n    geopolitics, crypto. Returns the most-traded open markets matching the\n    topic, each with its implied probability, traded volume, resolution date,\n    and recent move. Uses the configured prediction_markets vendor.\n\n    Args:\n        topic (str): Event keyword(s) to search\n        limit (int): Max markets to return; omit for a default of 6\n\n    Returns:\n        str: A formatted markdown report of matching prediction markets\n    \"\"\"\n    return provider_fixtures.tool_text(\n        \"prediction\",\n        f\"{topic}|{limit}|{trade_date or None}\",\n        lambda: route_to_vendor(\"get_prediction_markets\", topic, limit, trade_date or None),\n    )",
+      "kind": "tool source definition (framework converts to model-visible JSON schema at bind_tools; not the raw schema)",
+      "injected_state_args": [
+        "trade_date"
+      ],
+      "model_provided_args": [
+        "topic",
+        "limit"
+      ],
+      "notes": "Python tool definition from the repo: decorator, full signature, Annotated params, docstring and body. At runtime llm.bind_tools derives the model-visible schema (name + Annotated descriptions + docstring); InjectedState(...) params are injected from graph state and are NOT provided by the model."
+    }
+  },
+  "tool_schemas": [
+    "tools.get_stock_data",
+    "tools.get_indicators",
+    "tools.get_verified_market_snapshot",
+    "tools.get_fundamentals",
+    "tools.get_balance_sheet",
+    "tools.get_cashflow",
+    "tools.get_income_statement",
+    "tools.get_news",
+    "tools.get_global_news",
+    "tools.get_insider_transactions",
+    "tools.get_macro_indicators",
+    "tools.get_prediction_markets"
+  ],
+  "version_mapping_to_confirm": [
+    "The consumer must confirm which snapshot should become prompts/prompt_v1.0.yaml and which prompt_v1.1.yaml. This handoff provides exactly ONE snapshot (the current commit).",
+    "If a historical baseline is required for v1.0, provide the target commit/tag for an earlier prompt state; none is asserted or invented here.",
+    "If v1.1 is meant to be a modification of v1.0, specify the intended changes; this document does not author them."
+  ],
+  "tool_schema_note": "tool_schemas entries point at the Python tool SOURCE definitions; the framework builds the model-visible tool/JSON schemas from them at bind_tools time. InjectedState args are hidden from the model."
+}
