@@ -122,3 +122,22 @@ delete the original under `docs/review/inv03/` — that is what #26 fixes. Gates
   the GitHub API; the confirmation is a chat statement.
 - The exact sequence of "the conflict marker is cleared" claims (bug diary).
 - Whether a `parents[2]` root assertion exists in today's tests.
+
+---
+
+## Branch protection (not enabled)
+
+Branch protection is **not enabled**. The repository is private and the account is on
+the free plan, where protection rules are unavailable for private repositories. CI
+therefore runs on every pull request but cannot block a merge. Mitigation is
+procedural: only the maintainer merges, every merged PR is recorded above, and the
+guard wiring was merged only after a local full-suite run (1856 passed / 1 skipped).
+If the plan is upgraded (GitHub Pro / Student Pack) or the repository becomes public,
+the three CI jobs should become required status checks.
+
+## Maintainer fallback
+
+Two pieces were completed by the maintainer as a fallback when the owner was
+unavailable: the FR-05 graph wiring (`feat/guard-graph-wiring`, #40) and the status
+sync of the architecture registers. They are recorded here so the report does not
+attribute them to a different owner.

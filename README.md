@@ -29,13 +29,12 @@ actually on `main` today, because not all of it is built yet.
    pursue quantity, build on others, combine and improve); the Research Manager
    adjudicates from the cards. The debate stops on convergence or at
    `max_debate_rounds`, and records the round count and the termination reason.
-3. **Deterministic safety guard (FR-05, INV-01) — specified, not yet implemented.**
-   The guard will be a plain-code checkpoint that every final decision passes before
-   any downstream consumer reads it, with no LLM deciding whether a decision is
-   safe. It is owned by **D** and lives at `src/tradingagents/safety/`, which does
-   **not exist on `main` yet**. What *is* on `main` is the rating contract: the
-   `final_rating` values are `Buy`, `Overweight`, `Hold`, `Underweight`, `Sell`,
-   `REVIEW`, and **`REVIEW` is never a tradeable position**.
+3. **Deterministic safety guard (FR-05, INV-01) — implemented and wired.**
+   The Portfolio Manager's rating is a proposal until the guard has judged it: the
+   graph runs `Portfolio Manager → Deterministic Guard → END`, and the guard is
+   plain code with no model call (`src/tradingagents/safety/`). A blocked decision
+   publishes `REVIEW`, which is never a tradeable position. The six rating values
+   are `Buy`, `Overweight`, `Hold`, `Underweight`, `Sell`, `REVIEW`.
 
 ### Delivery status
 
@@ -51,14 +50,19 @@ actually on `main` today, because not all of it is built yet.
 - **INV-03 (recording half)** — point-in-time input provenance, PRs #21 and #23
   (`test/offline/test_inv03_provenance.py`).
 
-**Not yet implemented**
+- **FR-05 / INV-01 (guard half)** — the deterministic guard modules
+  (`src/tradingagents/safety/`) and the graph node; `test_inv01_guard.py`,
+  `test_guard_wiring.py`.
+- **INV-02** — position-size parsing and the cap, in
+  `src/tradingagents/safety/sizing.py` (`test_inv02_guard.py`).
+- **INV-03 (consumption half)** — the freshness/`REVIEW` decision over
+  `input_provenance`, in `src/tradingagents/safety/freshness.py`
+  (`test_inv03_freshness.py`), wired at the decision layer.
 
-- **FR-05 / INV-01 (guard half)** — the deterministic pre-action checkpoint. There
-  is no `src/tradingagents/safety/` on `main`; this is D's work and it is not built.
-- **INV-03 (consumption half)** — the `REVIEW` decision that reads provenance is
-  produced by D's guard, so it does not exist on `main` yet.
-- **INV-02** — position-size parsing. Specified in `docs/req/requirements.yaml`, with
-  no implementation on `main`.
+All ten requirement ids now have an implementation on `main`. What is still open is
+verification/governance machinery, not a requirement: two D7 gates (test approval,
+semantic evaluation) are documented gaps, and branch protection is unavailable on the
+current GitHub plan.
 
 **GOV-01** — project governance (plan-first, ownership, frozen ids) is implemented as
 the documents in `docs/code-governance/` and `.opencode/`.
