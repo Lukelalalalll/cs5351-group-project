@@ -11,9 +11,24 @@
     "write": false
   },
   "paths": {
-    "AGENTS.md": { "read": true, "write": true, "owner": "A", "human_approval": "always" },
-    "Prompt.md": { "read": true, "write": true, "owner": "A", "human_approval": "always" },
-    "README.md": { "read": true, "write": true, "owner": "A", "human_approval": "always" },
+    "AGENTS.md": {
+      "read": true,
+      "write": true,
+      "owner": "A",
+      "human_approval": "always"
+    },
+    "Prompt.md": {
+      "read": true,
+      "write": true,
+      "owner": "A",
+      "human_approval": "always"
+    },
+    "README.md": {
+      "read": true,
+      "write": true,
+      "owner": "A",
+      "human_approval": "always"
+    },
     ".opencode/": {
       "read": true,
       "write": true,
@@ -40,7 +55,11 @@
       "owner": "E",
       "note": "CI workflow. E owns the workflows; A owns the rest of .github/."
     },
-    "scripts/": { "read": true, "write": true, "owner": "A" },
+    "scripts/": {
+      "read": true,
+      "write": true,
+      "owner": "A"
+    },
     "CHANGELOG.md": {
       "read": true,
       "write": true,
@@ -68,7 +87,6 @@
       "human_approval": "always",
       "note": "Packaging and tooling configuration; changes need approval."
     },
-
     "docs/req/": {
       "read": true,
       "write": true,
@@ -82,9 +100,16 @@
       "owner": "B",
       "note": "ADRs and the architecture blueprint."
     },
-    "docs/status.md": { "read": true, "write": true, "owner": "B" },
-
-    "src/tradingagents/graph/": { "read": true, "write": true, "owner": "C" },
+    "docs/status.md": {
+      "read": true,
+      "write": true,
+      "owner": "B"
+    },
+    "src/tradingagents/graph/": {
+      "read": true,
+      "write": true,
+      "owner": "C"
+    },
     "src/tradingagents/graph/setup.py": {
       "read": true,
       "write": true,
@@ -92,9 +117,21 @@
       "human_approval": "always",
       "note": "Graph wiring. D reports the needed change to C; D never edits it."
     },
-    "src/tradingagents/agents/researchers/": { "read": true, "write": true, "owner": "C" },
-    "src/tradingagents/agents/managers/": { "read": true, "write": true, "owner": "C" },
-    "src/tradingagents/agents/analysts/": { "read": true, "write": true, "owner": "C" },
+    "src/tradingagents/agents/researchers/": {
+      "read": true,
+      "write": true,
+      "owner": "C"
+    },
+    "src/tradingagents/agents/managers/": {
+      "read": true,
+      "write": true,
+      "owner": "C"
+    },
+    "src/tradingagents/agents/analysts/": {
+      "read": true,
+      "write": true,
+      "owner": "C"
+    },
     "src/tradingagents/default_config.py": {
       "read": true,
       "write": true,
@@ -102,8 +139,16 @@
       "human_approval": "always",
       "note": "Holds the frozen COST-01 levers 8 / 8 / 3."
     },
-    "src/cli/stats_handler.py": { "read": true, "write": true, "owner": "C" },
-    "src/tradingagents/reporting.py": { "read": true, "write": true, "owner": "C" },
+    "src/cli/stats_handler.py": {
+      "read": true,
+      "write": true,
+      "owner": "C"
+    },
+    "src/tradingagents/reporting.py": {
+      "read": true,
+      "write": true,
+      "owner": "C"
+    },
     "docs/report/": {
       "read": true,
       "write": true,
@@ -116,7 +161,6 @@
       "owner": "C",
       "note": "Cross-review artefacts."
     },
-
     "src/tradingagents/safety/": {
       "read": true,
       "write": true,
@@ -124,11 +168,26 @@
       "human_approval": "always",
       "note": "The safety guard. Plain code only, zero LLM calls. New location, not yet created."
     },
-    "src/tradingagents/agents/rating.py": { "read": true, "write": true, "owner": "D" },
-    "src/tradingagents/agents/schemas.py": { "read": true, "write": true, "owner": "D" },
-    "src/tradingagents/agents/post_screen.py": { "read": true, "write": true, "owner": "D" },
-
-    "test/": { "read": true, "write": true, "owner": "E" },
+    "src/tradingagents/agents/rating.py": {
+      "read": true,
+      "write": true,
+      "owner": "D"
+    },
+    "src/tradingagents/agents/schemas.py": {
+      "read": true,
+      "write": true,
+      "owner": "D"
+    },
+    "src/tradingagents/agents/post_screen.py": {
+      "read": true,
+      "write": true,
+      "owner": "D"
+    },
+    "test/": {
+      "read": true,
+      "write": true,
+      "owner": "E"
+    },
     "test/offline/": {
       "read": true,
       "write": true,
@@ -142,7 +201,6 @@
       "owner": "E",
       "note": "Planned release report; not yet in the repository."
     },
-
     "BASELINE.md": {
       "read": true,
       "write": false,
@@ -174,6 +232,34 @@
       "write": false,
       "owner": "frozen",
       "note": "FROZEN as vendored. The only place third-party vendors are imported; changes follow the vendored-source rules."
+    },
+    "ai-use-log.yaml": {
+      "read": true,
+      "write": true,
+      "owner": "A",
+      "human_approval": "always",
+      "note": "Mandatory AI-use log: each member updates their own entries."
+    },
+    "review-memo.md": {
+      "read": true,
+      "write": true,
+      "owner": "A",
+      "human_approval": "always",
+      "note": "D4 review record: the standard and the merged-PR table."
+    },
+    "bug-diary.md": {
+      "read": true,
+      "write": true,
+      "owner": "A",
+      "human_approval": "always",
+      "note": "D4 defect diary."
+    },
+    "debt-register.md": {
+      "read": true,
+      "write": true,
+      "owner": "E",
+      "human_approval": "always",
+      "note": "D4 technical debt register; E owns the verification workstream."
     }
   },
   "guard_rules": {

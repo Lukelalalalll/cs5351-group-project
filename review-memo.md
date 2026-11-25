@@ -25,7 +25,7 @@ it is the honest state so that a reader does not mistake a claim for a record.
    clause it stops checking (E owns the suite, with maintainer approval).
 5. **Evidence, not prose.** A PR that claims a number must show the command that
    produced it. "207 files", "269 files" and "141 rows" are history here precisely
-   because the number was trusted instead of recomputed — see `docs/bug-diary.md`.
+   because the number was trusted instead of recomputed — see `bug-diary.md`.
 6. **Who merges.** Only the maintainer merges to `main`. Agents propose and merge
    only when a human has explicitly authorised that specific PR.
 7. **Green means three-of-three.** Schema Gate, Offline Test Gate and Static Analysis

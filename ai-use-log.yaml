@@ -117,7 +117,7 @@ entries:
     human_decision: accepted
     files:
       - docs/code-governance/verification-constraints.md
-      - docs/bug-diary.md
+      - bug-diary.md
     would_trust_again: yes
     note: >
       The decision not to silence the test is the human's; the agent's contribution

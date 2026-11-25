@@ -137,9 +137,9 @@ For everyone, unless the team agrees otherwise in the open:
   — the test pyramid, the three CI jobs, the flaky loopback test, who may change `test/offline/`.
 - [docs/code-governance/mcp-tool-manifest.md](docs/code-governance/mcp-tool-manifest.md)
   — permitted tools and secret handling.
-- [docs/bug-diary.md](docs/bug-diary.md) — real defects and the invariant each exposed.
-- [docs/review-memo.md](docs/review-memo.md) — the review standard and the merged-PR table.
-- [docs/ai-use-log.yaml](docs/ai-use-log.yaml) — the course AI-use log.
+- [bug-diary.md](bug-diary.md) — real defects and the invariant each exposed.
+- [review-memo.md](review-memo.md) — the review standard and the merged-PR table.
+- [ai-use-log.yaml](ai-use-log.yaml) — the course AI-use log.
 - [.github/PULL_REQUEST_TEMPLATE.md](.github/PULL_REQUEST_TEMPLATE.md) — the PR body we open with.
 
 Not written yet, so not linked: `Report.md` (the release report). It is planned —

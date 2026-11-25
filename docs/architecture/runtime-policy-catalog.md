@@ -28,7 +28,7 @@ D7 names six blocking gates. Three have a CI job; three do not.
 | regression | CI job 2 | enforced |
 | static analysis | CI job 3 | enforced, but `src/` only — see below |
 | test approval gate | `test/offline/` carries `human_approval: always` in `permissions.jsonc` | human, not automated |
-| AI-use log | `docs/ai-use-log.yaml` exists | **no gate**: CI does not read it, and four of five members are `PENDING` |
+| AI-use log | `ai-use-log.yaml` exists | **no gate**: CI does not read it, and four of five members are `PENDING` |
 | semantic evaluation | — | **no mechanism found in the repository** |
 
 The last row is the one to be careful about. This catalogue can state that CI has
