@@ -1,11 +1,11 @@
 # C's cross-annotations on B's personal transcript
 
-Reviewer: LI Runyao / 60671980, C. Reviewee: 袁舞扬 / 60211808, B.
+Reviewer: LI Runyao / 60671980, C. Reviewee: YUAN Wuyang / 60211808, B.
 Review date: 2026-11-21, Asia/Shanghai. Reviewed version: main b88ac95021c65022bf6536108ea055c98292113e.
 
 ## C-B01 Make the cost-config criterion distinguish before and after the change
 
-Source: [the corresponding paragraph in B's transcript](https://github.com/Lukelalalalll/cs5351-group-project/blob/b88ac95021c65022bf6536108ea055c98292113e/transcripts/60211808-%E8%A2%81%E8%88%9E%E6%89%AC.md#L164).
+Source: [the corresponding paragraph in B's transcript](https://github.com/Lukelalalalll/cs5351-group-project/blob/main/transcripts/60211808-YUAN%20Wuyang.md#L164).
 
 1. On 2026-11-21 I read B's Session 1 Turn 2 and Annotation 01.
 
@@ -17,7 +17,7 @@ Source: [the corresponding paragraph in B's transcript](https://github.com/Lukel
 
 ## C-B02 Turn a task description into checkable invariants
 
-Source: [the corresponding paragraph in B's transcript](https://github.com/Lukelalalalll/cs5351-group-project/blob/b88ac95021c65022bf6536108ea055c98292113e/transcripts/60211808-%E8%A2%81%E8%88%9E%E6%89%AC.md#L210).
+Source: [the corresponding paragraph in B's transcript](https://github.com/Lukelalalalll/cs5351-group-project/blob/main/transcripts/60211808-YUAN%20Wuyang.md#L210).
 
 1. On 2026-11-21 I read B's Session 1 Turn 3 and its subsequent output.
 
@@ -29,7 +29,7 @@ Source: [the corresponding paragraph in B's transcript](https://github.com/Lukel
 
 ## C-B03 Distinguish preventing future data from rejecting stale input
 
-Source: [the corresponding paragraph in B's transcript](https://github.com/Lukelalalalll/cs5351-group-project/blob/b88ac95021c65022bf6536108ea055c98292113e/transcripts/60211808-%E8%A2%81%E8%88%9E%E6%89%AC.md#L277).
+Source: [the corresponding paragraph in B's transcript](https://github.com/Lukelalalalll/cs5351-group-project/blob/main/transcripts/60211808-YUAN%20Wuyang.md#L277).
 
 1. On 2026-11-21 I read the second item of B's Session 1 Turn 4 and Annotation 04.
 
@@ -41,7 +41,7 @@ Source: [the corresponding paragraph in B's transcript](https://github.com/Lukel
 
 ## C-B04 Historical agent output is not the post-freeze final requirement
 
-Source: [the corresponding paragraph in B's transcript](https://github.com/Lukelalalalll/cs5351-group-project/blob/b88ac95021c65022bf6536108ea055c98292113e/transcripts/60211808-%E8%A2%81%E8%88%9E%E6%89%AC.md#L334).
+Source: [the corresponding paragraph in B's transcript](https://github.com/Lukelalalalll/cs5351-group-project/blob/main/transcripts/60211808-YUAN%20Wuyang.md#L334).
 
 1. On 2026-11-21 I compared B's Session 1 Turn 5 final output with main's requirements.yaml.
 
@@ -53,7 +53,7 @@ Source: [the corresponding paragraph in B's transcript](https://github.com/Lukel
 
 ## C-B05 Correct the acceptance unit with measurement evidence and protect a teammate's record
 
-Source: [the corresponding paragraph in B's transcript](https://github.com/Lukelalalalll/cs5351-group-project/blob/b88ac95021c65022bf6536108ea055c98292113e/transcripts/60211808-%E8%A2%81%E8%88%9E%E6%89%AC.md#L408).
+Source: [the corresponding paragraph in B's transcript](https://github.com/Lukelalalalll/cs5351-group-project/blob/main/transcripts/60211808-YUAN%20Wuyang.md#L408).
 
 1. On 2026-11-21 I read B's Session 2, the diff and Annotation 08.
 
@@ -65,7 +65,7 @@ Source: [the corresponding paragraph in B's transcript](https://github.com/Lukel
 
 ## C-B06 Distinguish an annotation's self-description from the presented original round-trip
 
-Source: [the corresponding paragraph in B's transcript](https://github.com/Lukelalalalll/cs5351-group-project/blob/b88ac95021c65022bf6536108ea055c98292113e/transcripts/60211808-%E8%A2%81%E8%88%9E%E6%89%AC.md#L551).
+Source: [the corresponding paragraph in B's transcript](https://github.com/Lukelalalalll/cs5351-group-project/blob/main/transcripts/60211808-YUAN%20Wuyang.md#L551).
 
 1. On 2026-11-21 I read B's Annotation 08 and looked back at the prompt and diff shown in Session 2.
 

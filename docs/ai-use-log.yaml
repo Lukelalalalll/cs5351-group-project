@@ -141,18 +141,364 @@ entries:
   # ------------------------------------------------------------------ C -----
   # Empty: C writes their own entries. C's core work (#7) and evidence package (#8)
   # are not logged here on C's behalf.
+  # C's entries supplied in PR #35 (docs/review/C-AI-USE-LOG.yaml), merged by A.
   - student: C
-    role: implementation / report
-    tool: null
-    model: null
-    date: null
-    task: null
-    prompt_summary: null
-    agent_produced: null
-    human_decision: null
-    files: []
-    would_trust_again: null
-    note: PENDING — C to complete.
+    role: core implementation / provenance / report
+    tool: OpenCode
+    model: CS5351/DeepSeek-V4-Flash
+    date: 2026-11-18
+    task: I asked OpenCode to inspect the environment and build a repeatable baseline runner.
+    prompt_summary: I specified the upstream commit, asked it to trace the CLI callback path, and required
+      separate directories for each run. I asked it to distinguish tool calls from tool rounds and to
+      preserve failures and missing usage.
+    agent_produced: I received a local runner, batch commands and aggregation scripts. After the initial
+      batch, I asked OpenCode to recalculate input, output and total tokens from the saved JSON records
+      and prepare the baseline material for review.
+    human_decision: changed
+    files:
+    - c-baseline-work/baseline_runner.py
+    - c-baseline-work/run_baseline.py
+    - c-baseline-work/aggregate.py
+    would_trust_again: only-with-changes
+    note: I reviewed the plan before approving the runner. Once the first figures were available, I
+      asked OpenCode to recalculate them from the original JSON and correct the statistics. This avoided
+      another set of API calls. I kept a separate upstream checkout and specified the import path for
+      later experiments to avoid using the wrong environment. I would have checked callback coverage
+      earlier.
+  - student: C
+    role: core implementation / provenance / report
+    tool: OpenCode
+    model: CS5351/DeepSeek-V4-Flash
+    date: 2026-11-18
+    task: I used OpenCode to implement the 8/8/3 configuration and per-call and per-agent token metering.
+    prompt_summary: I asked it to change the three agreed cost controls and expose the usage records
+      programmatically. I required a missing usage report to remain distinguishable from a genuine zero-token
+      call.
+    agent_produced: 'I received configuration changes, call records, per-agent aggregates and CLI display
+      updates. The usage reporting included usage_state and the boolean usage_complete. These changes
+      were integrated through PR #7.'
+    human_decision: changed
+    files:
+    - src/tradingagents/default_config.py
+    - src/cli/stats_handler.py
+    - src/cli/display.py
+    - src/cli/run.py
+    would_trust_again: only-with-changes
+    note: OpenCode also changed the editable-install mapping. I asked it to restore the mapping and
+      use PYTHONPATH for the C workspace. Before accepting the metering results, I checked complete,
+      partial, unavailable and no_calls separately so that complete reporting, partial reporting, unavailable
+      usage and no calls would remain distinct. These became part of my acceptance checks.
+  - student: C
+    role: core implementation / provenance / report
+    tool: OpenCode
+    model: CS5351/DeepSeek-V4-Flash
+    date: 2026-11-18
+    task: I asked OpenCode to implement idea-card generation, RM adjudication and explicit debate termination
+      records.
+    prompt_summary: I specified the Osborn-style generation stage, a separate adjudication stage and
+      citations to card IDs. I asked it to check zero-round execution, capped debates, convergence fields
+      and where the complete debate record was saved.
+    agent_produced: 'I received the debate helpers and schemas, Bull/Bear node changes, RM integration,
+      graph routing and saved debate records. The implementation was later integrated in PR #7.'
+    human_decision: changed
+    files:
+    - src/tradingagents/agents/researchers/debate.py
+    - src/tradingagents/agents/researchers/debate_schemas.py
+    - src/tradingagents/agents/researchers/bull_researcher.py
+    - src/tradingagents/agents/researchers/bear_researcher.py
+    - src/tradingagents/agents/managers/research_manager.py
+    - src/tradingagents/graph/conditional_logic.py
+    - src/tradingagents/graph/trading_graph.py
+    would_trust_again: only-with-changes
+    note: I first asked it to make the zero-round setting skip the debate and record null for convergence
+      when a debate reached its cap without converging. When card definitions appeared in D's schemas.py,
+      I paused the work until they were moved to researchers/debate_schemas.py. I also agreed to remove
+      a duplicate standalone record while retaining the complete embedded version.
+  - student: C
+    role: core implementation / provenance / report
+    tool: OpenCode
+    model: CS5351/DeepSeek-V4-Flash
+    date: 2026-11-18
+    task: I used OpenCode to check the validity of the initial Before/After measurements and the news-limit
+      behaviour.
+    prompt_summary: I required successful execution, usable usage reporting and sufficient input data
+      before a sample entered the comparison. When fetches or limits behaved unexpectedly, I asked for
+      checks of the saved data and small probes before another batch.
+    agent_produced: I received validity checks, revised aggregation and news-limit probe material. The
+      early comparisons also showed that tightening configuration did not automatically reduce total
+      tokens.
+    human_decision: changed
+    files:
+    - c-baseline-work/aggregate.py
+    - c-baseline-work/fetch_status.py
+    would_trust_again: only-with-changes
+    note: I asked it to retain the original JSON and logs and separate invalid samples from the valid
+      statistics. It described a repeated Yahoo fetch incorrectly, so I checked the record and asked
+      for a correction. I also kept these early measurements separate from the later 11-19 comparison.
+      When tighter configuration did not automatically reduce tokens, I started examining input validity
+      alongside token totals.
+  - student: C
+    role: core implementation / provenance / report
+    tool: OpenCode
+    model: CS5351/DeepSeek-V4-Flash
+    date: 2026-11-19
+    task: I asked OpenCode to investigate the token increase and test smaller optimisations while preserving
+      the analysis inputs.
+    prompt_summary: I asked it to limit card generation at the prompt stage, remove unused prior-card
+      context, and preserve multi-round behaviour. I also asked for provider-response capture, replay
+      support and a separation between fetching a news pool and delivering the configured number of
+      articles.
+    agent_produced: I received revised card prompts, context handling, fixture capture and replay hooks,
+      news-fetch changes and local experiment scripts. Replay checks exposed duplicate fixture writes
+      and date-index reconstruction issues that needed correction.
+    human_decision: changed
+    files:
+    - src/tradingagents/agents/researchers/bull_researcher.py
+    - src/tradingagents/agents/researchers/bear_researcher.py
+    - src/tradingagents/agents/managers/research_manager.py
+    - src/tradingagents/dataflows/vendors/yahoo/provider_fixtures.py
+    - src/tradingagents/dataflows/vendors/yahoo/news.py
+    - src/tradingagents/dataflows/vendors/yahoo/news_capture.py
+    would_trust_again: only-with-changes
+    note: I approved small, bounded changes and kept the experiment records even when an optimisation
+      did not improve the result. After checking the explicit historical-range contract, I rejected
+      the proposal to return only the most recent 60 market rows. For RM response reuse, I required
+      a valid recommendation, rationale and card references. Duplicate fixture writes during replay
+      reinforced the need for functional checks alongside token-saving claims.
+  - student: C
+    role: core implementation / provenance / report
+    tool: OpenCode
+    model: CS5351/DeepSeek-V4-Flash
+    date: 2026-11-20
+    task: I asked OpenCode to prepare the shared-window comparison and supplement the two Before samples
+      selected for replacement after review.
+    prompt_summary: I specified the Before and After source trees, a fixed analysis date and the common
+      seven-day ticker-news window. I asked it to keep failed attempts, preserve the sample-selection
+      rules and capture the actual stock request and response for the supplements.
+    agent_produced: I received the comparison drivers, market-input evidence and revised summaries.
+      The selected ten Before runs had mean/median 160315.8/159615 tokens; the ten valid After runs
+      had 147754.2/148087, reductions of 7.84% and 7.22%.
+    human_decision: changed
+    files:
+    - docs/evidence/cost01-2026-11-19/protocol/d4_run.py
+    - docs/evidence/cost01-2026-11-19/protocol/d4_before_supplement_run.py
+    - docs/evidence/cost01-2026-11-19/protocol/d4_news_window_adapter.py
+    - docs/evidence/cost01-2026-11-19/review/summary_revised.json
+    - docs/evidence/cost01-2026-11-19/review/MARKET-EVIDENCE.csv
+    would_trust_again: only-with-changes
+    note: OpenCode initially selected the wrong After worktree. I caught this before the live run and
+      stopped it. Following B/E's review, I replaced the two 141-row records whose request range and
+      completeness could not be independently established, retaining the originals. I asked it to document
+      the cross-UTC-day supplement and prohibited selection by token count. This taught me to check
+      source-tree identity and input evidence together before a run.
+  - student: C
+    role: core implementation / provenance / report
+    tool: OpenCode
+    model: CS5351/DeepSeek-V4-Flash
+    date: 2026-11-20
+    task: I asked OpenCode to integrate the measured C implementation and publish the cost evidence
+      for team review.
+    prompt_summary: I limited the integration to the reviewed C changes and required offline checks
+      and frozen-file hash comparisons. For the evidence PR, I specified repository-relative references,
+      the complete record set, sample lists and self-excluding checksum manifests.
+    agent_produced: 'I received PR #7 for the implementation and PR #8 for the cost package. The latter
+      contained 24 run records and the protocol, review, supplement and location-index material. A follow-up
+      commit corrected the selection hash and delivery list.'
+    human_decision: changed
+    files:
+    - docs/evidence/cost01-2026-11-19/README.md
+    - docs/evidence/cost01-2026-11-19/SHA256SUMS.txt
+    - docs/evidence/cost01-2026-11-19/index/record-locations.json
+    - docs/evidence/cost01-2026-11-19/review/CANDIDATE-REVIEW-REVISED.md
+    - docs/evidence/cost01-2026-11-19/review/SAMPLE-LIST-REVISED.csv
+    would_trust_again: only-with-changes
+    note: Before publication, some CSV checksums were stale. I asked it to recalculate them and align
+      the row-count descriptions with the evidence. I kept the selected samples and raw records unchanged
+      while the documentation and indexes were corrected. I developed a routine of checking the file
+      list first, then the checksums, and finally the factual statements in the README.
+  - student: C
+    role: core implementation / provenance / report
+    tool: OpenCode
+    model: CS5351/DeepSeek-V4-Flash
+    date: 2026-11-21
+    task: I used OpenCode to prepare the repository versions of my report material and maintain the
+      cross-review follow-up record.
+    prompt_summary: I asked it to use the repository evidence and the existing annotated transcript,
+      check the reported figures and links, and keep the measurement comparison distinct from the active
+      baseline. I asked it to recheck B's actual responses before adding follow-up notes.
+    agent_produced: 'I received checked report material and repository copies of the evidence index,
+      peer-review memo, cross-annotations and source index. The material was first submitted in PR #9
+      and later delivered in the smaller replacement PR #19; follow-ups recorded the review responses.'
+    human_decision: changed
+    files:
+    - docs/report/C-REPORT-SECTION.md
+    - docs/report/C-EVIDENCE-INDEX.md
+    - docs/review/C-PEER-REVIEW-B.md
+    - docs/review/C-CROSS-ANNOTATIONS-B.md
+    - docs/review/C-REVIEW-SOURCE-INDEX.json
+    - docs/evidence/c-debate-2026-11-19/validation-summary.json
+    would_trust_again: only-with-changes
+    note: I corrected the rejected truncation proposal from the mistakenly reported 252 rows to 60,
+      distinguished usage_complete from usage_state, and separated run summaries from complete card
+      evidence. Before adding follow-up notes, I asked it to read B's actual responses and the branch
+      merge status. Reviewing the figures and source passages alongside the draft helped keep the accounts
+      consistent.
+  - student: C
+    role: core implementation / provenance / report
+    tool: OpenCode
+    model: CS5351/DeepSeek-V4-Flash
+    date: 2026-11-23
+    task: I asked OpenCode to fix the nine source-level Ruff errors blocking the static-analysis gate.
+    prompt_summary: I specified Ruff 0.17.6, the same version as CI, and limited the change to the five
+      identified files. I requested import, annotation and whitespace fixes with no rule weakening or
+      unrelated formatting.
+    agent_produced: 'I received the small patch in PR #17: two I001, three UP035, three UP037 and one
+      F401 fix. The full src check, offline tests and the three GitHub CI jobs passed.'
+    human_decision: accepted
+    files:
+    - src/tradingagents/agents/researchers/bull_researcher.py
+    - src/tradingagents/agents/structured_capture.py
+    - src/tradingagents/dataflows/vendors/yahoo/news.py
+    - src/tradingagents/dataflows/vendors/yahoo/news_capture.py
+    - src/tradingagents/dataflows/vendors/yahoo/provider_fixtures.py
+    would_trust_again: 'yes'
+    note: I checked the file scope and CI results and confirmed that the changes were confined to the
+      five source files. The patch was small, so I kept it separate from the documentation changes.
+      OpenCode was useful for this bounded lint task, with its version fixed to the one used by CI.
+  - student: C
+    role: core implementation / provenance / report
+    tool: OpenCode
+    model: CS5351/DeepSeek-V4-Flash
+    date: 2026-11-23
+    task: I asked OpenCode to reduce the oversized transcript submission while retaining the full local
+      archive.
+    prompt_summary: I followed A's request to keep the new PR below 5 MB. I asked it to preserve the
+      full sessions outside the repository with SHA256 records and to retain the ten annotations, authentic
+      excerpts and message IDs in the repository version.
+    agent_produced: 'I received a 24-file package of about 0.87 MB, a lightweight transcript, source
+      indexes and separate checksum lists. PR #19 replaced the oversized PR #9; the full archived sessions
+      were retained.'
+    human_decision: changed
+    files:
+    - transcripts/60671980-LI Runyao.md
+    - transcripts/evidence-index.json
+    - transcripts/source-inventory.json
+    - transcripts/SHA256SUMS.txt
+    - transcripts/SHA256SUMS.archive.txt
+    would_trust_again: only-with-changes
+    note: I rejected the proposed force-with-lease update to the old branch and chose a fresh lightweight
+      branch with a replacement PR. Before delivery, I asked it to remove machine-specific paths and
+      self-certifying wording from the authored material. The oversized first submission taught me to
+      check the package size before pushing.
+  - student: C
+    role: core implementation / provenance / report
+    tool: OpenCode
+    model: CS5351/DeepSeek-V4-Flash
+    date: 2026-11-23
+    task: I asked OpenCode for a read-only plan on inconsistent RM termination states, then deferred
+      that work.
+    prompt_summary: I asked it to distinguish normal graph execution from abnormal or old states and
+      to describe the smallest reproducible case and regression needs. During the later batch of work,
+      I explicitly redirected the scope to D's INV-03 request.
+    agent_produced: I received an analysis and local follow-up material. A local RM candidate remained
+      in its separate worktree when I stopped that line of work.
+    human_decision: changed
+    files:
+    - src/tradingagents/agents/managers/research_manager.py
+    would_trust_again: only-with-changes
+    note: 'I initially asked for read-only analysis separating normal execution from abnormal or old
+      states and identifying the smallest reproduction needed. I later redirected the work to D''s INV-03
+      request. The RM candidate remained unfinished in its separate local worktree and was left out
+      of PR #21. For similar follow-ups, I would settle the scope before implementation.'
+  - student: C
+    role: core implementation / provenance / report
+    tool: OpenCode
+    model: CS5351/DeepSeek-V4-Flash
+    date: 2026-11-24
+    task: I asked OpenCode to add per-input provenance to AgentState and carry the actual snapshot date
+      to the final state.
+    prompt_summary: I used D's request to define the fields and distinguish a real data cutoff from
+      a request date. I asked for a pure, deterministic merge reducer, per-run initialisation and explicit
+      passage through the analyst subgraph output schema.
+    agent_produced: 'I received InputProvenance, the reducer, run initialisation, the output-schema
+      change and market_close records from verified snapshots. The implementation was published in PR
+      #21.'
+    human_decision: changed
+    files:
+    - src/tradingagents/agents/state.py
+    - src/tradingagents/graph/propagation.py
+    - src/tradingagents/graph/setup.py
+    - src/tradingagents/agents/analysts/market_analyst.py
+    would_trust_again: only-with-changes
+    note: After the first review, I asked it to replace date-shape checks with calendar validation,
+      distinguish unavailable tool results, validate required keys and mark conflicting records as unreliable.
+      The earliest check only ran the subgraph, so I required another check using a real parent StateGraph.
+      For a similar task, I would specify these negative cases in the first round.
+  - student: C
+    role: core implementation / provenance / report
+    tool: OpenCode
+    model: CS5351/DeepSeek-V4-Flash
+    date: 2026-11-24
+    task: I asked OpenCode to extend provenance to company fundamentals and financial statements and
+      prepare the D/E/B handoff.
+    prompt_summary: 'I followed D''s rule: use an actual disclosure date if available, otherwise the
+      statement period with explicit semantics, otherwise null. I asked it to retain every returned
+      period, preserve different spans, and distinguish withheld notices from successful data.'
+    agent_produced: 'I received the fundamentals parser for Yahoo CSV, SEC EDGAR and Alpha Vantage JSON,
+      interface documentation, a test candidate and an ADR proposal. They were included in PR #21; E
+      subsequently formalised the provenance tests in PR #23.'
+    human_decision: changed
+    files:
+    - src/tradingagents/agents/analysts/fundamentals_analyst.py
+    - docs/report/INV03-INPUT-PROVENANCE.md
+    - docs/review/inv03/test_inv03_provenance.py
+    - docs/review/inv03/ADR-INV03-provenance.md
+    would_trust_again: only-with-changes
+    note: The first parser missed several real cases. I asked it to handle empty CSV headers, explicit
+      Date columns, invalid periods, EDGAR multi-span labels and withheld responses. The first handoff
+      only provided local file locations, so I asked for the review material to be made available on
+      GitHub. I supplied the period-level records; freshness decisions belonged to D's guard.
+  - student: C
+    role: core implementation / provenance / report
+    tool: OpenCode
+    model: CS5351/DeepSeek-V4-Flash
+    date: 2026-11-24
+    task: I asked OpenCode to revise the provenance ADR in response to B's review.
+    prompt_summary: 'I specified the 003 numbering, Date and Related fields, an Evidence section and
+      the fail-closed consumer contract: an unconfigured input class resolves to REVIEW without a default
+      threshold or KeyError. I asked it to separate decision rationale from interface details.'
+    agent_produced: 'I received the ADR revision and matching interface wording in PR #24. After PR
+      #21 had merged, OpenCode used a new branch from main. B subsequently handled the ADR''s formal
+      location and blueprint reference.'
+    human_decision: changed
+    files:
+    - docs/review/inv03/ADR-INV03-provenance.md
+    - docs/report/INV03-INPUT-PROVENANCE.md
+    would_trust_again: only-with-changes
+    note: 'I followed B''s requested structure and asked for evidence links tied to a specific commit.
+      I kept the guard''s consumer contract separate from the provenance implementation and left the
+      requirement change in B''s PR #22. Mapping the review comments to specific changes made the revisions
+      easier to assess.'
+  - student: C
+    role: core implementation / provenance / report
+    tool: OpenCode
+    model: CS5351/DeepSeek-V4-Flash
+    date: 2026-11-25
+    task: I asked OpenCode to update the interface document after the ADR, tests and requirement amendment
+      had landed.
+    prompt_summary: 'I limited the change to one document: point to Accepted ADR-003 and the formal
+      offline test, remove the old candidate paths and mark PR #22 as merged. I also asked it to reflect
+      D''s decision that insider and prediction were not key inputs for this delivery.'
+    agent_produced: 'I received PR #27, with the formal ADR and test links, updated configuration status
+      and revised input-scope wording. The offline suite reported 1525 passed and one optional-dependency
+      skip, and all three GitHub CI jobs passed.'
+    human_decision: accepted
+    files:
+    - docs/report/INV03-INPUT-PROVENANCE.md
+    would_trust_again: 'yes'
+    note: I limited the diff to the interface document. After OpenCode reported completion, I checked
+      the actual PR and CI results before replying to A. The preceding changes were already on main,
+      so the final reference update could follow their confirmed locations.
 
   # ------------------------------------------------------------------ D -----
   # Empty: D writes their own entries. Note the safety guard (src/tradingagents/safety/)
