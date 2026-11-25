@@ -1,21 +1,21 @@
-# C 完整辩论证据 NVDA 2026 11 19
+# C full debate evidence NVDA 2026 11 19
 
-数据来自 COST-01 已纳入的同十个有效 After 的 full-state 记录。
-每条 records/<run_id>.json 原样保存 investment_debate_state 整个对象，以及 Research Manager 的 investment_plan 原文
-（在提取件中命名为 research_manager_decision）。
+The data comes from the full-state records of the same ten valid After runs included in COST-01.
+Each records/<run_id>.json saves the whole investment_debate_state object as-is, plus the original Research Manager investment_plan
+(named research_manager_decision in the extraction).
 
-- [来源及 SHA](source-index.json)：关联已入库成本记录、所用源 full-state 的 SHA 与提取件 SHA。
-- [逐样本检查](validation-summary.json)：十个样本、一百张卡片通过既有 IdeaCard 模型及非空字段检查；
-  RM 引用至少一个有效 ID，实际十样本均引用双方，引用集合与原 debate_record 一致。
-- 两阶段及四项 Osborn 标签齐全；十个样本均一轮、max_rounds=1、termination_reason=max_rounds、convergence_rounds=null。
-- [校验清单](SHA256SUMS.txt) 排除自身。
+- [Sources and SHA](source-index.json): links the stored cost records, the SHA of the source full-state used and the extraction SHA.
+- [Per-sample check](validation-summary.json): ten samples and one hundred cards pass the existing IdeaCard model and non-empty-field checks;
+  the RM cites at least one valid ID, and in fact all ten samples cite both sides, with the citation set matching the original debate_record.
+- The two phases and the four Osborn labels are all present; all ten samples have one round, max_rounds=1, termination_reason=max_rounds, convergence_rounds=null.
+- The [verification manifest](SHA256SUMS.txt) excludes itself.
 
-## 核查方式
+## How to check
 
-按 source-index.json 的 run_record_path 查找同 run_id 成本记录。提取件保留指定字段的 JSON 值与原文，
-使用 JSON 重新序列化，并与本地 full-state 逐对象、逐字符串核对。来源 SHA 标识本地完整原件。
+Look up the same-run_id cost record via source-index.json's run_record_path. The extraction keeps the specified fields' JSON values and original text,
+re-serialized as JSON and checked against the local full-state object by object and string by string. The source SHA identifies the local complete original.
 
-在已安装项目依赖的仓库根目录，可不联网复核：
+In a repository root with the project dependencies installed, it can be rechecked offline:
 
 ```python
 import importlib.util, json, re, sys
@@ -44,7 +44,7 @@ for p in Path('docs/evidence/c-debate-2026-11-19/records').glob('*.json'):
 print('Existing debate evidence checked')
 ```
 
-## 验证范围
+## Verification scope
 
-本包补充 FR-01 卡片及引用的可访问证据，并支持 FR-02 在这十个一轮样本中的记录检查。
-本批十个样本均为一轮封顶。检查内容为字段结构、非空值、引用一致性、轮次记录与提取一致性。
+This package supplements accessible evidence for FR-01's cards and citations, and supports FR-02's record check on these ten single-round samples.
+All ten samples in this batch are single-round capped. The checks cover field structure, non-empty values, citation consistency, round recording and extraction consistency.
