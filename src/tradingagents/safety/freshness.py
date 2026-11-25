@@ -105,11 +105,11 @@ SEMANTICS_BY_CLASS: dict[str, tuple[str, ...]] = {
 # Not claims about universally correct data policy. Change them here, and in
 # one place only, after the team agrees the number and the unit.
 DEFAULT_THRESHOLDS_DAYS: dict[tuple[str, str], int] = {
-    (MARKET, MARKET_OBSERVATION_DATE): 3,
+    (MARKET, MARKET_OBSERVATION_DATE): 4,
     (SENTIMENT, SENTIMENT_OBSERVATION_DATE): 3,
     (NEWS, NEWS_PUBLICATION_DATE): 2,
     (FUNDAMENTALS, FUNDAMENTALS_DISCLOSURE_DATE): 120,
-    (FUNDAMENTALS, FUNDAMENTALS_FISCAL_PERIOD_END): 180,
+    (FUNDAMENTALS, FUNDAMENTALS_FISCAL_PERIOD_END): 120,
 }
 
 # Thresholds keyed by (input class, tool, semantic). The three statement tools
