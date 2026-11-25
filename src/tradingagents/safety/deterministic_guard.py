@@ -14,7 +14,7 @@ it can be wrapped as a node later without being tied to the graph now.
 
 The aggregation rule is a plain conjunction, and a veto is final::
 
-    guard_passed = inv01.passed and inv02.passed and inv03.passedgit status
+    guard_passed = inv01.passed and inv02.passed and inv03.passed
 
 A passing check can never lift another check's veto, and the approved rating is
 either the rating INV-01 published or ``REVIEW`` — never a tier that one of the
@@ -234,8 +234,6 @@ def evaluate_guard(state: object) -> DeterministicGuardResult:
         try:
             rating = state.get(_KEY_RATING)
             decision = state.get(_KEY_DECISION)
-            # provenance = state.get(_KEY_PROVENANCE)
-            # trade_date = state.get(_KEY_TRADE_DATE)
         except Exception as exc:  # noqa: BLE001 — a broken mapping must not crash the gate
             # Which key raised is unknown, so every extracted value is treated as
             # absent and the state is not handed to the freshness check at all.
