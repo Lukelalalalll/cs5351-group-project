@@ -41,6 +41,26 @@
       "note": "CI workflow. E owns the workflows; A owns the rest of .github/."
     },
     "scripts/": { "read": true, "write": true, "owner": "A" },
+    "CHANGELOG.md": {
+      "read": true,
+      "write": true,
+      "owner": "A",
+      "note": "Release changelog."
+    },
+    "architecture-blueprint.md": {
+      "read": true,
+      "write": true,
+      "owner": "B",
+      "human_approval": "always",
+      "note": "Master constraint document; B may propose changes, humans approve."
+    },
+    "notes/": {
+      "read": true,
+      "write": true,
+      "owner": "B",
+      "human_approval": "always",
+      "note": "Working notes cited by the requirements (notes/three-changes.md)."
+    },
     "pyproject.toml": {
       "read": true,
       "write": true,
@@ -131,9 +151,10 @@
     },
     "transcripts/": {
       "read": true,
-      "write": false,
-      "owner": "frozen",
-      "note": "FROZEN for everyone. Meeting and session records."
+      "write": true,
+      "owner": "A",
+      "human_approval": "always",
+      "note": "Session records. Append/rename only by the transcript's author; A approves. Existing content is never rewritten."
     },
     "docs/upstream/": {
       "read": true,
@@ -143,9 +164,10 @@
     },
     "docs/evidence/": {
       "read": true,
-      "write": false,
-      "owner": "frozen",
-      "note": "FROZEN for everyone. Evidence packages are a record, not a working directory."
+      "write": true,
+      "owner": "A",
+      "human_approval": "always",
+      "note": "Evidence packages are a record, not a working directory: existing files are never edited; a new batch is added only as an approved PR."
     },
     "src/tradingagents/dataflows/": {
       "read": true,
