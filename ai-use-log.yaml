@@ -517,17 +517,81 @@ entries:
     note: PENDING — D to complete.
 
   # ------------------------------------------------------------------ E -----
-  # Empty: E writes their own entries. E's test promotion (#23) is referenced in the
-  # review memo but not logged here on E's behalf.
   - student: E
     role: verification / CI
-    tool: null
-    model: null
-    date: null
-    task: null
-    prompt_summary: null
-    agent_produced: null
-    human_decision: null
-    files: []
-    would_trust_again: null
-    note: PENDING — E to complete.
+    tool: OpenCode
+    model: CS5351/DeepSeek-V4-Flash
+    date: 2026-11-21
+    task: Design and run offline tests for COST-01, FR-02 and INV-01.
+    prompt_summary: >
+      Asked for a plan first, then test-first tests for the frozen requirements.
+      The guard function did not exist yet, so missing functions had to fail with
+      ImportError rather than be skipped; existing rating logic was tested as-is.
+      The agent was told not to change src/.
+    agent_produced: >
+      test/offline/test_config_cost.py, test/offline/test_debate_termination.py
+      and test/offline/test_rating_invariants.py. The first run was 16 passed /
+      6 failed; after the test-layer rewrite the debate file reached 23 passed.
+    human_decision: changed
+    files:
+      - test/offline/test_config_cost.py
+      - test/offline/test_debate_termination.py
+      - test/offline/test_rating_invariants.py
+    would_trust_again: only-with-changes
+    note: >
+      The first FR-02 test drove the router and expected it to write state.
+      I rejected that layer and required driving create_bear_researcher; I also
+      corrected the bare "Buy" test to "Rating: Buy" and changed the impossible
+      convergence_rounds == 1 assertion to the honest value 2.
+
+  - student: E
+    role: verification / CI
+    tool: OpenCode
+    model: CS5351/DeepSeek-V4-Flash
+    date: 2026-11-24
+    task: Review and promote the INV-03 provenance test candidate into the official suite.
+    prompt_summary: >
+      Read C's candidate, confirm it covers the INV-03 consumer contract, copy it
+      to test/offline/test_inv03_provenance.py, add a get_macro_data window case,
+      run the targeted and full offline suites, remove the duplicate candidate,
+      and do not touch src/ or the ADR.
+    agent_produced: >
+      A formalized test module in test/offline/ with 38 tests, then 39 after the
+      macro window case; the duplicate in docs/review/inv03/ was deleted. Work
+      merged as PR #23 and #26.
+    human_decision: changed
+    files:
+      - test/offline/test_inv03_provenance.py
+      - docs/review/inv03/test_inv03_provenance.py
+    would_trust_again: only-with-changes
+    note: >
+      A test outside test/offline/ is not run by CI, so the candidate had to be
+      promoted. I also removed the duplicate copy and added the macro window
+      assertion so a future wiring cannot silently enter the PIT check.
+
+  - student: E
+    role: verification / CI
+    tool: OpenCode
+    model: CS5351/DeepSeek-V4-Flash
+    date: 2026-11-21
+    task: Add the D3/D4 CI gates and record the lint debt.
+    prompt_summary: >
+      Create .github/workflows/ci.yml with Schema, Offline Test and Static
+      Analysis gates, a requirements validator and the debt register. Keep the
+      vendored baseline unmodified and do not hide a red static gate.
+    agent_produced: >
+      .github/workflows/ci.yml, scripts/validate_requirements.py,
+      docs/req/req-schema.json and the debt register. The static gate found nine
+      pre-existing ruff errors in vendored files and they were logged as debt.
+    human_decision: changed
+    files:
+      - .github/workflows/ci.yml
+      - scripts/validate_requirements.py
+      - docs/req/req-schema.json
+      - debt-register.md
+    would_trust_again: only-with-changes
+    note: >
+      I rejected auto-fixing or ignoring the nine vendored errors just to make the
+      gate green; the baseline stayed unmodified and the fix became a separate
+      reviewed change (#17). DEBT-01 is now resolved; DEBT-02 (37 errors outside
+      src/) remains open.
