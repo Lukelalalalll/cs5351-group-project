@@ -16,7 +16,7 @@ changing them is a defect rather than a tuning decision.
 | 1 | Third-party vendor imports appear only under `src/tradingagents/dataflows/` | import boundary | `test_layering.py` (1 case) | partial |
 | 2 | `final_rating` is one of `Buy` / `Overweight` / `Hold` / `Underweight` / `Sell` / `REVIEW` | schema enum | `test_rating_invariants.py` (4), `test_rating_integrity.py` (16) | implemented |
 | 3 | `REVIEW` never becomes a tradeable position | decision layer | `test_post_screen.py` (19) | partial |
-| 4 | The safety guard is plain code, zero LLM calls | — | — | **not implemented** |
+| 4 | The safety guard is plain code, zero LLM calls | import scan + graph node | `test_inv01_guard.py` (22), `test_guard_wiring.py` (4) | implemented, wired |
 | 5 | COST-01 levers stay at 8 / 8 / 3 | config constant, CI gate | `test_config_cost.py` (4) | implemented, gated |
 
 ## 1. Vendored import boundary
@@ -61,11 +61,13 @@ Zero LLM calls under `src/tradingagents/safety/`. The guard's job is to be the o
 place in the pipeline where an outcome is not a model output, so a model call
 inside it would remove the only deterministic check the architecture has.
 
-`src/tradingagents/safety/` does not exist. `permissions.jsonc` reserves the path
-under `human_approval: always`; ADR 003 fixes what the guard must do when it
-consumes `input_provenance`; the invariant is therefore stated and unimplemented.
-This row is the register's most important entry — an invariant with no mechanism is
-a wish, and it should not be counted as met when the deliverable is scored.
+The modules exist (`guard.py`, `sizing.py`, `freshness.py`, `deterministic_guard.py`)
+and the graph calls them: `Portfolio Manager -> Deterministic Guard -> END`
+(`src/tradingagents/safety/graph_node.py`). The import scan in `test_inv01_guard.py`
+fails if a model, network or vendor module appears under `src/tradingagents/safety/`,
+so the property is structural rather than a promise. A blocked run publishes
+`REVIEW`; `test_guard_wiring.py` pins both the node's verdict and its position in the
+graph.
 
 ## 5. COST-01 levers
 

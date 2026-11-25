@@ -12,7 +12,7 @@ a batch proves the claim in `fit_criterion` holds over real runs.
 | L1 unit | a function or module behaves as asserted | `test/offline/` |
 | L2 graph | the assembled graph produces the state a criterion reads | `test_graph_end_to_end.py` (14), the two real-node cases in `test_inv03_provenance.py` |
 | L3 batch | the fit criterion holds over repeated runs on real data | `docs/evidence/cost01-2026-11-19/` |
-| L4 human | a change that could falsify a claim was seen by a person | 11 `human_approval: always` paths |
+| L4 human | a change that could falsify a claim was seen by a person | 15 `human_approval: always` paths |
 
 ## Which requirement reaches which level
 
@@ -22,12 +22,12 @@ a batch proves the claim in `fit_criterion` holds over real runs.
 | FR-02 | yes | yes | no | yes | |
 | FR-03 | yes | yes | no | yes | |
 | FR-04 | yes | partial | no | yes | export path unconfirmed |
-| FR-05 | **no** | no | no | yes | no contact point |
+| FR-05 | yes | yes | no | yes | guard modules; wired as the last graph node |
 | INV-01 | yes | yes | no | yes | |
-| INV-02 | yes | partial | no | yes | parse does not exist |
-| INV-03 | yes | partial | no | yes | guard does not exist |
+| INV-02 | yes | yes | no | yes | sizing check, wired |
+| INV-03 | yes | yes | no | yes | freshness check, wired |
 | COST-01 | yes | yes | **yes** | yes | the only batch measurement |
-| GOV-01 | yes | yes | no | yes | prompt version file pending |
+| GOV-01 | yes | yes | no | yes | prompts/ committed |
 
 ## The finding
 
@@ -38,9 +38,9 @@ deliverable can claim "verified" for nine requirements on the strength of assert
 about code paths, and for one on the strength of ten real runs whose records are
 committed.
 
-The two rows that cannot claim L2 are the two whose mechanism is missing: INV-02's
-parse and INV-03's guard. A graph-level test cannot exist for a check that does not
-run in the graph.
+With the guard wired, FR-05 and INV-03 now reach L2 as well: `test_guard_wiring.py`
+asserts the node's verdict and its place between the Portfolio Manager and END, and
+the end-to-end suite runs the real graph. The only L2 gap left is FR-04's export path.
 
 ## COST-01, in full
 
