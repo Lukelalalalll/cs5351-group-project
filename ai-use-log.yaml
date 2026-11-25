@@ -144,11 +144,11 @@ entries:
       criterion (metric / threshold / verification), priority and source. The intermediate
       rounds are in the transcript byte-identical, including the ids that were later
       redistributed across the frozen set.
-    human_decision:
-      changed_files:
-        - docs/req/requirements.yaml
-        - docs/req/req-schema.json
-        - notes/three-changes.md
+    human_decision: changed
+    files:
+      - docs/req/requirements.yaml
+      - docs/req/req-schema.json
+      - notes/three-changes.md
     would_trust_again: yes
     note: >
       The classification was usable only after four rejections, and the failures were all one
@@ -176,9 +176,9 @@ entries:
       with a ten-run batch comparison on mean and median, and added baseline_median: 92713.
       The first attempt folded the median into the baseline line instead of adding a field;
       that was rejected and redone.
-    human_decision:
-      changed_files:
-        - docs/req/requirements.yaml
+    human_decision: changed
+    files:
+      - docs/req/requirements.yaml
     would_trust_again: only-with-changes
     note: >
       The one place in D1 where evidence contradicted something I had already written. The
@@ -208,9 +208,9 @@ entries:
       freshness_scope_note, and a verification that builds its fixture pair from each class's
       own limit instead of a fixed 1-day and 7-day interval. The two later revisions were
       applied by patch scripts, four of which failed before one worked.
-    human_decision:
-      changed_files:
-        - docs/req/requirements.yaml
+    human_decision: changed
+    files:
+      - docs/req/requirements.yaml
     would_trust_again: only-with-changes
     note: >
       Three scripts matched nothing: one assumed a two-space indent the file did not use, one
@@ -241,14 +241,14 @@ entries:
       four verification layers and states that only COST-01 has a batch measurement.
       runtime-policy-catalog.md maps the six D7 gates to what actually enforces them, including
       one with no mechanism.
-    human_decision:
-      changed_files:
-        - docs/architecture/invariants.md
-        - docs/architecture/trace-matrix.md
-        - docs/architecture/memory-design.md
-        - docs/architecture/permission-model.md
-        - docs/architecture/runtime-policy-catalog.md
-        - docs/architecture/evaluation-table.md
+    human_decision: changed
+    files:
+      - docs/architecture/invariants.md
+      - docs/architecture/trace-matrix.md
+      - docs/architecture/memory-design.md
+      - docs/architecture/permission-model.md
+      - docs/architecture/runtime-policy-catalog.md
+      - docs/architecture/evaluation-table.md
     would_trust_again: yes
     note: >
       The first draft overstated coverage in three places: it counted tests that assert the
@@ -280,12 +280,12 @@ entries:
       regenerated against the new matrix, and the fifteen always-paths split into eleven that
       hold something a requirement depends on and four that hold records which must not be
       rewritten afterwards.
-    human_decision:
-      changed_files:
-        - docs/architecture/adr/003-inv03-input-provenance.md
-        - architecture-blueprint.md
-        - docs/architecture/permission-model.md
-        - docs/architecture/runtime-policy-catalog.md
+    human_decision: changed
+    files:
+      - docs/architecture/adr/003-inv03-input-provenance.md
+      - architecture-blueprint.md
+      - docs/architecture/permission-model.md
+      - docs/architecture/runtime-policy-catalog.md
     would_trust_again: yes
     note: >
       The permission model had drifted from the configuration in five places, not the two that
