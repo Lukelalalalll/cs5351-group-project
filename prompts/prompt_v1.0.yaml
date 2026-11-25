@@ -202,6 +202,8 @@ roles:
           - **confidence**: low / medium / high, based on data quality and sample size.
           - **narrative**: Full source-by-source breakdown, divergences, dominant narrative themes, catalysts and risks, and a markdown summary table of key sentiment signals (direction, source, supporting evidence).
 
+          {get_language_instruction()}
+
     variables:
       - ticker (interpolated)
       - start_date (interpolated)
@@ -210,9 +212,9 @@ roles:
     notes: >-
       No tools bound: the analyst pre-fetches all three sources and the data is
       interpolated into the prompt as structured blocks. Structured output binds
-      `SentimentReport`. The source appends `" " + NO_EXTERNAL_TOOLS +
-      get_language_instruction()` after the fragment above; both are recorded under
-      the assembly sections rather than quoted inside it.
+      `SentimentReport`. The prompt literal ends with the language-instruction slot;
+      `NO_EXTERNAL_TOOLS` is added by the shared analyst preamble, not by this
+      fragment.
     tool_binding: []
   bull_researcher:
     source_file: "tradingagents/agents/researchers/bull_researcher.py"
