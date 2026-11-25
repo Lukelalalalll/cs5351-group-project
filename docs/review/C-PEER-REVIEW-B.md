@@ -1,63 +1,63 @@
-# C 对 B 架构与需求材料的交叉评审
+# C's cross-review of B's architecture and requirements material
 
-| 项目 | 内容 |
+| Item | Content |
 |---|---|
-| Reviewer | LI Runyao / 60671980，C |
-| Review date | 2026-11-21，Asia/Shanghai |
-| Review target | B 的 PR #5 已合并文档，及个人转录 |
+| Reviewer | LI Runyao / 60671980, C |
+| Review date | 2026-11-21, Asia/Shanghai |
+| Review target | B's merged PR #5 documents, and the personal transcript |
 | Snapshot | b88ac95021c65022bf6536108ea055c98292113e |
 
-评审范围包括已合并的蓝图、两份 ADR、B 的个人转录及相关实现代码。
+The review covers the merged blueprint, the two ADRs, B's personal transcript and the related implementation code.
 
-## 主要评审意见
+## Main review comments
 
-| 编号 | 核对依据 | 观察与建议 |
+| No. | Basis checked | Observation and suggestion |
 |---|---|---|
-| C-R01 | [蓝图 FR-02](https://github.com/Lukelalalalll/cs5351-group-project/blob/b88ac95021c65022bf6536108ea055c98292113e/architecture-blueprint.md#L53)；[路由](https://github.com/Lukelalalalll/cs5351-group-project/blob/b88ac95021c65022bf6536108ea055c98292113e/src/tradingagents/graph/conditional_logic.py#L26) | 蓝图说路由只读取 count；实际先读取 converged 决定提前结束，再检查 count 上限。建议补全该读取契约，避免未来只按 count 实现而遗漏收敛。 |
-| C-R02 | [ADR 001 相关性](https://github.com/Lukelalalalll/cs5351-group-project/blob/b88ac95021c65022bf6536108ea055c98292113e/docs/architecture/adr/001-bound-cost-at-tool-calls.md#L25)；[本次复算来源](C-REVIEW-SOURCE-INDEX.json) | Context 将 r(input,total)=0.9995 归入 11-18 十样本；对同 mean=163633.2 的现存十条 Before 复算为 0.9980636644，并非 0.9995。建议核对该数值的批次归属与计算来源。复算索引提供十条记录的 input/total 和来源 SHA。 |
-| C-R03 | [ADR 001 Addendum](https://github.com/Lukelalalalll/cs5351-group-project/blob/b88ac95021c65022bf6536108ea055c98292113e/docs/architecture/adr/001-bound-cost-at-tool-calls.md#L114)；[历史复算记录](C-REVIEW-SOURCE-INDEX.json) | 将 11-18 旧批次的文章数量归因于该日新闻不可得，混淆了原已完成测量和之后优化版的复测失败。现存十个旧 Before 均 data_fetch.complete=true、ticker/news 非空、market_rows=252。建议分别叙述当时已完成的测量和后续复测的取数失败，明确各结论对应的运行批次。 |
-| C-R04 | [ADR 001 Evidence](https://github.com/Lukelalalalll/cs5351-group-project/blob/b88ac95021c65022bf6536108ea055c98292113e/docs/architecture/adr/001-bound-cost-at-tool-calls.md#L97)；[ADR 002 Evidence](https://github.com/Lukelalalalll/cs5351-group-project/blob/b88ac95021c65022bf6536108ea055c98292113e/docs/architecture/adr/002-context-layers-compaction-and-reinjection.md#L144)；[已入库统计](../evidence/cost01-2026-11-19/review/summary_revised.json) | 11-19 的 160315.8→147754.2、124466.1/147754.2 已随 PR #8 入库，不应继续全部标为 local/not in repo。建议将 11-19 结果链接到仓库证据目录，并单独注明旧相关性的来源。 |
-| C-R05 | [ADR 001 alternatives](https://github.com/Lukelalalalll/cs5351-group-project/blob/b88ac95021c65022bf6536108ea055c98292113e/docs/architecture/adr/001-bound-cost-at-tool-calls.md#L83)；[分析师子图](https://github.com/Lukelalalalll/cs5351-group-project/blob/b88ac95021c65022bf6536108ea055c98292113e/src/tradingagents/graph/setup.py#L53) | max_tool_rounds 限制分析师工具轮次，降低它会提前要求分析师出报告；不是直接截断研究辩论。建议修正 would truncate the debate，保持分析师工具循环与研究辩论循环的概念边界。 |
+| C-R01 | [Blueprint FR-02](https://github.com/Lukelalalalll/cs5351-group-project/blob/b88ac95021c65022bf6536108ea055c98292113e/architecture-blueprint.md#L53); [routing](https://github.com/Lukelalalalll/cs5351-group-project/blob/b88ac95021c65022bf6536108ea055c98292113e/src/tradingagents/graph/conditional_logic.py#L26) | The blueprint says routing reads only count; in fact it reads converged first to decide early termination, then checks the count cap. Suggest completing that read contract, so a future count-only implementation does not miss convergence. |
+| C-R02 | [ADR 001 correlation](https://github.com/Lukelalalalll/cs5351-group-project/blob/b88ac95021c65022bf6536108ea055c98292113e/docs/architecture/adr/001-bound-cost-at-tool-calls.md#L25); [this recomputation source](C-REVIEW-SOURCE-INDEX.json) | The Context attributes r(input,total)=0.9995 to the 11-18 ten samples; recomputing on the existing ten Before with the same mean=163633.2 gives 0.9980636644, not 0.9995. Suggest checking that value's batch attribution and computation source. The recomputation index provides the ten records' input/total and source SHA. |
+| C-R03 | [ADR 001 Addendum](https://github.com/Lukelalalalll/cs5351-group-project/blob/b88ac95021c65022bf6536108ea055c98292113e/docs/architecture/adr/001-bound-cost-at-tool-calls.md#L114); [historical recomputation records](C-REVIEW-SOURCE-INDEX.json) | Attributing the article count of the old 11-18 batch to that day's news being unavailable conflates the originally completed measurement with the later optimized version's re-measurement failure. The existing ten old Before all have data_fetch.complete=true, non-empty ticker/news, market_rows=252. Suggest describing the measurement completed at the time and the later re-measurement's fetch failure separately, and clarifying which run batch each conclusion corresponds to. |
+| C-R04 | [ADR 001 Evidence](https://github.com/Lukelalalalll/cs5351-group-project/blob/b88ac95021c65022bf6536108ea055c98292113e/docs/architecture/adr/001-bound-cost-at-tool-calls.md#L97); [ADR 002 Evidence](https://github.com/Lukelalalalll/cs5351-group-project/blob/b88ac95021c65022bf6536108ea055c98292113e/docs/architecture/adr/002-context-layers-compaction-and-reinjection.md#L144); [stored statistics](../evidence/cost01-2026-11-19/review/summary_revised.json) | The 11-19 160315.8→147754.2, 124466.1/147754.2 were stored with PR #8 and should not all continue to be marked local/not in repo. Suggest linking the 11-19 results to the repository evidence directory and separately noting the source of the old correlation. |
+| C-R05 | [ADR 001 alternatives](https://github.com/Lukelalalalll/cs5351-group-project/blob/b88ac95021c65022bf6536108ea055c98292113e/docs/architecture/adr/001-bound-cost-at-tool-calls.md#L83); [analyst subgraph](https://github.com/Lukelalalalll/cs5351-group-project/blob/b88ac95021c65022bf6536108ea055c98292113e/src/tradingagents/graph/setup.py#L53) | max_tool_rounds limits the analyst's tool rounds; lowering it forces the analyst to write its report earlier, it does not directly truncate the research debate. Suggest fixing "would truncate the debate" and keeping the conceptual boundary between the analyst tool loop and the research debate loop. |
 
-## 经核对可以保留的设计
+## Designs that can be kept after checking
 
-- ADR 001 和 ADR 002 均标为 Proposed，与工具调用预算、压缩器的设计状态一致。
-- 蓝图将 InvestDebateState.debate_rounds 写为 list，与 state.py 一致；运行摘要中的同名计数为整数，二者不得混用。
-- 收敛签名实际为规范化的 (stance, claim) 集合，不是只看 Bullish/Bearish 是否相同；建议蓝图展开 signature 的具体含义。
-- ADR 002 采用可注入的估计函数、分工具类型摘要，以及保留 ToolMessage 本体、tool_call_id 和位置；这些是可离线核查的设计约束。
-- COST-01 的 11-19 对照与所评版本中登记的 11-18 active baseline 分别列示。
+- ADR 001 and ADR 002 are both marked Proposed, consistent with the design status of the tool-call budget and the compactor.
+- The blueprint writes InvestDebateState.debate_rounds as a list, consistent with state.py; the same-named count in the run summary is an integer, and the two must not be mixed.
+- The convergence signature is actually a normalized set of (stance, claim), not merely whether Bullish/Bearish are the same; suggest the blueprint expand the specific meaning of the signature.
+- ADR 002 uses an injectable estimate function, per-tool-type summaries, and keeps the ToolMessage body, tool_call_id and position; these are design constraints that can be checked offline.
+- COST-01's 11-19 comparison and the 11-18 active baseline registered in the reviewed version are listed separately.
 
-## 评审结论
+## Review conclusion
 
-建议按 C-R01 至 C-R05 更新文档中的状态读取、数据来源和循环边界说明。
-对应 B 转录的交叉批注见 [C-CROSS-ANNOTATIONS-B.md](C-CROSS-ANNOTATIONS-B.md)，
-被评版本和复算依据见 [C-REVIEW-SOURCE-INDEX.json](C-REVIEW-SOURCE-INDEX.json)。
+Suggest updating the documents' state-read, data-source and loop-boundary descriptions per C-R01 to C-R05.
+The cross-annotations on the corresponding B transcript are in [C-CROSS-ANNOTATIONS-B.md](C-CROSS-ANNOTATIONS-B.md),
+and the reviewed version and recomputation basis are in [C-REVIEW-SOURCE-INDEX.json](C-REVIEW-SOURCE-INDEX.json).
 
-## 2026-11-22 跟进复核
+## 2026-11-22 follow-up review
 
-本次复核 PR #11 `456e1ac`、PR #12 `32d4db8` 与 PR #13 `7af7f50`；三者均为待合并状态。
+This review checked PR #11 `456e1ac`, PR #12 `32d4db8` and PR #13 `7af7f50`; all three were pending merge.
 
-- **C-R01 / C-R05**：PR #12 已补充 `converged`、`current_response` 与零轮直达 RM 的路由说明，并区分分析师工具循环与研究辩论。ADR 001 Alternatives 仍残留“truncate the debate”的旧句，需删除。蓝图中“RM 对所有非法原因均回退到 max_rounds”的描述与当前 RM 异常状态分支不一致，需与实现修复同步。
-- **C-R02 / C-R04**：11-19 纳入的十条 Before 复算 `r(input_tokens,total_tokens)=0.9873830660`，与 PR #12 的 0.9874 一致。ADR 002 中该相关系数属于 Before，而 124466.1 / 147754.2 属于 After，需分别标明批次。两份 ADR 的 Evidence 仍有“未入库”的旧段与新增仓库证据入口并存，需清理。
-- **C-R03**：应明确原已完成的 11-18 Before 与后续优化版本复测的新闻取数失败；ADR 001 Addendum 仍残留旧因果句。七天窗口解决模型请求过早窗口的问题，不保证实时服务不再发生超时或 SSL 失败。
-- **C-B04 / C-B06**：PR #12 已新增历史需求编号到冻结需求的版本指针；当前提交中的 Annotation 08 仍保留“曾拒绝前一版”的表述，尚未体现 B 本次回复所述收窄为“指令与结果”的修改。
-- **PR #11**：十个纳入 run_id 与统计符合修订证据。两条 141 行记录的排除依据应为“请求范围及完整性未独立证实，按审核意见排除并补样”，而不是“已证实请求 252 行却仅返回 141 行”；原记录的 `valid` 未被改写。补样跨 UTC 日的事实见证据包说明。
-- **PR #13**：按输入类别设置 freshness limit 与 C 的日期窗口处理职责不同；七天 ticker 新闻适配器仅是本次实验协议，不是应用默认的新鲜度规则。建议 B/D/E 明确 age 相对 `trade_date` 的计算及日历日单位、日期缺失或无效的处理、未来日期的拒绝路径，并补充 age 等于 limit 的边界验证。该 PR 修改需求，尚不构成安全模块实现或图接线完成的证据。
+- **C-R01 / C-R05**: PR #12 has added the `converged`, `current_response` and zero-round-direct-to-RM routing description, and distinguishes the analyst tool loop from the research debate. ADR 001 Alternatives still has the old "truncate the debate" sentence, which needs deleting. The blueprint's "RM falls back to max_rounds for all illegal reasons" description is inconsistent with the current RM abnormal-state branch and needs syncing with the implementation fix.
+- **C-R02 / C-R04**: recomputing on the ten Before included in 11-19 gives `r(input_tokens,total_tokens)=0.9873830660`, consistent with PR #12's 0.9874. In ADR 002 this correlation belongs to Before, while 124466.1 / 147754.2 belong to After; the batches should be labeled separately. The Evidence sections of both ADRs still have the old "not in repo" passages coexisting with the new repository-evidence entries, which need cleaning.
+- **C-R03**: it should be made clear that the 11-18 Before already completed and the later optimized version's re-measurement's news fetch failed; ADR 001 Addendum still has the old causal sentence. The seven-day window solves the problem of the model requesting a too-early window; it does not guarantee that the live service will not time out or SSL-fail again.
+- **C-B04 / C-B06**: PR #12 has added a version pointer from the historical requirement numbers to the frozen requirements; Annotation 08 in the current commit still keeps the "rejected the previous version" statement and does not yet reflect the narrowing to "instruction and result" described in B's reply this time.
+- **PR #11**: the ten included run_ids and statistics match the revised evidence. The two 141-row records' exclusion basis should be "request range and completeness not independently confirmed, excluded and supplemented per the review opinion", not "confirmed 252 rows were requested but only 141 returned"; the originals' `valid` was not overwritten. The cross-UTC-day fact of the supplement is in the evidence package description.
+- **PR #13**: setting a freshness limit per input class differs from C's date-window handling responsibility; the seven-day ticker news adapter is only this experiment's protocol, not the application's default freshness rule. Suggest B/D/E clarify the calculation of age relative to `trade_date` and the calendar-day unit, how missing or invalid dates are handled, the rejection path for future dates, and add boundary verification where age equals the limit. This PR changes requirements and does not yet constitute evidence that the safety module implementation or graph wiring is complete.
 
-以上为文档及接口复核；原评审快照与复算来源保持不变。
+The above is a document and interface review; the original review snapshot and recomputation sources are unchanged.
 
-## 2026-11-23 跟进复核
+## 2026-11-23 follow-up review
 
-- **基线迁移**：PR #11 已合并至 main `0f0a2eeb7d7bb3b6df04be6e5f929e7a533de141`。COST-01 active baseline 为 NVDA / 2026-11-19，mean 160315.8、median 159615；11-18 与 09-01 保留为 superseded 历史。C 报告与证据索引同步生效状态，实验统计和选择清单不变。
-- **PR #12**：复核当前 head `ad323ae660ecff5f1f6fbcb69f3e7f2a9f2cf9bc`。上一轮指出的 Alternatives 旧句、两份 ADR 的旧 Evidence 段及 Addendum 旧因果句已移除；ADR 002 已分别注明 Before 的相关系数与 After 的 input/total 均值。该 PR 仍未合并。
-- **C-B06**：分别读取 `32d4db8` 与上述当前 head 中的 B 转录，文件 blob 均为 `ae942374e99c10e85f20d08ec4b4f98ff1e641ac`。Annotation 08 仍含前一版遭拒的叙述，未检出 B 所述“What the record shows, and what it does not”段落；请 B 提供包含该修改的提交或永久链接，再确认闭环。
-- **141 行排除说明**：已合并的 COST-01 说明仍称“其余十次均返回 252 行”，并据此断言两条 141 行为不完整抓取。按 `summary_revised.json` 的十个纳入 Before run_id 对照 `MARKET-EVIDENCE.csv`，实际为五条 252 行、五条 264 行。同分析日期、同配置不能证明模型请求范围相同；这两条记录未保存请求范围，因此排除理由应保持为“请求范围及完整性无法独立证实，依审核意见排除并补样”。样本选择和统计无需改变，需求说明请 B 后续修订。
-- **后续职责**：`baseline_supplements` 的 Schema 定义由 E 跟进；PR #13 的需求调整与合并顺序由 B 协调。C 本轮仅同步文档，后续按已明确的安全模块接口配合图接线。
+- **Baseline migration**: PR #11 is merged into main `0f0a2eeb7d7bb3b6df04be6e5f929e7a533de141`. The COST-01 active baseline is NVDA / 2026-11-19, mean 160315.8, median 159615; 11-18 and 09-01 are kept as superseded history. The C report and evidence index are synced to the effective state; the experiment statistics and the selection list are unchanged.
+- **PR #12**: reviewed the current head `ad323ae660ecff5f1f6fbcb69f3e7f2a9f2cf9bc`. The old Alternatives sentence, the old Evidence passages of the two ADRs and the old Addendum causal sentence pointed out last round have been removed; ADR 002 now states Before's correlation and After's input/total mean separately. This PR is still unmerged.
+- **C-B06**: reading B's transcript at `32d4db8` and at the current head above separately, the file blob is `ae942374e99c10e85f20d08ec4b4f98ff1e641ac` for both. Annotation 08 still contains the narrative of the previous version being rejected, and the paragraph B described as "What the record shows, and what it does not" was not found; please have B provide the commit or permalink containing that change before confirming closure.
+- **141-row exclusion description**: the merged COST-01 note still says "the other ten all returned 252 rows" and on that basis asserts the two 141-row runs were incomplete fetches. Comparing the ten included Before run_ids in `summary_revised.json` against `MARKET-EVIDENCE.csv`, it is actually five 252-row and five 264-row. The same analysis date and config cannot prove the model requested the same range; these two records did not save the request range, so the exclusion reason should stay "request range and completeness cannot be independently confirmed, excluded and supplemented per the review opinion". The sample selection and statistics do not need to change; please have B revise the requirement note later.
+- **Follow-up responsibilities**: the Schema definition of `baseline_supplements` is followed up by E; the requirement adjustment and merge order of PR #13 are coordinated by B. C this round only synced documents and will later cooperate with graph wiring per the clarified safety-module interface.
 
-## 2026-11-23 评审闭环与 CI 修复复核
+## 2026-11-23 review closure and CI-fix review
 
-- **C-B06 已确认**：B 在 [提交 579d044](https://github.com/Lukelalalalll/cs5351-group-project/commit/579d04480356835f49d5d6b6b92c329f3c66959b) 为 Annotation 08 补充“What the record shows, and what it does not”，明确已保存记录不足以证明所述前后对照，收窄到已呈现的要求与最终文件结果。该补充随 PR #12 合并；此前“未找到该段”的定位问题闭环。
-- **141 行说明已确认**：[PR #16](https://github.com/Lukelalalalll/cs5351-group-project/pull/16) 已合并。其五处语义变更均为说明文字，明确缺少请求范围就无法独立判断请求及返回完整性；同日同配置不能证明请求一致。纳入样本、run_id、基线统计及原始记录均未改变，该项评审意见闭环。
-- **需求及 Schema 状态**：核对 main `d1dba4f201b4ee43f883233e2fbbce5279904571`，PR #13 与 #15 均已合并；INV-03 按类别期限检查点时输入，实验七天 ticker 新闻窗口不等于应用默认新鲜度规则。Schema 与 CI 配置已入库，不据此认定安全模块或 C 的图接线已经实现。
-- **Ruff 独立修复**：[PR #17](https://github.com/Lukelalalalll/cs5351-group-project/pull/17)，commit `32e02b00e0c048264bac7c3178d6b6bafef00c22`，仅五份源码的导入、注解和空行清理，修复 I001×2、UP035×3、UP037×3、F401×1。Ruff 0.17.6 全 `src/` 检查通过；该修复版本本地离线测试为 1487 passed、1 skipped、0 failed。
-- **验证与合并状态**：PR #17 的 [GitHub CI](https://github.com/Lukelalalalll/cs5351-group-project/actions/runs/45141022084) 中 Schema Gate、Offline Test Gate、Static Analysis Gate 均通过。本次复核时 #17 尚未合并，不能将其结果写成 main 已全部通过；待维护者合并后，由对应负责人同步技术债和项目状态。
+- **C-B06 confirmed**: B, in [commit 579d044](https://github.com/Lukelalalalll/cs5351-group-project/commit/579d04480356835f49d5d6b6b92c329f3c66959b), added "What the record shows, and what it does not" to Annotation 08, clarifying that the saved record is not enough to prove the before/after comparison described, narrowing it to the presented requirement and the final file result. This addition was merged with PR #12; the earlier "paragraph not found" locator problem is closed.
+- **141-row description confirmed**: [PR #16](https://github.com/Lukelalalalll/cs5351-group-project/pull/16) is merged. Its five semantic changes are all explanatory text, clarifying that without the request range neither the request nor the return completeness can be independently judged; the same day and same config cannot prove the requests are the same. The included samples, run_ids, baseline statistics and raw records are unchanged, and this review comment is closed.
+- **Requirement and Schema status**: checked against main `d1dba4f201b4ee43f883233e2fbbce5279904571`, PR #13 and #15 are both merged; INV-03 checks point-in-time inputs per class limit, and the experiment's seven-day ticker news window is not equal to the application's default freshness rule. The Schema and CI config are in the repo; this does not constitute evidence that the safety module or C's graph wiring is already implemented.
+- **Ruff independent fix**: [PR #17](https://github.com/Lukelalalalll/cs5351-group-project/pull/17), commit `32e02b00e0c048264bac7c3178d6b6bafef00c22`, only import, annotation and blank-line cleanup of five source files, fixing I001×2, UP035×3, UP037×3, F401×1. Ruff 0.17.6 passes across `src/`; that fix version's local offline test is 1487 passed, 1 skipped, 0 failed.
+- **Verification and merge status**: in PR #17's [GitHub CI](https://github.com/Lukelalalalll/cs5351-group-project/actions/runs/45141022084), the Schema Gate, Offline Test Gate and Static Analysis Gate all pass. At this review #17 was not yet merged, so its result must not be written as main fully passing; after the maintainer merges, the responsible owner syncs the technical debt and project status.
