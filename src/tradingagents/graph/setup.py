@@ -22,6 +22,7 @@ from tradingagents.agents import (
 )
 from tradingagents.agents.analysts.turn import WRAP_UP
 from tradingagents.agents.state import AgentState, InputProvenance
+from tradingagents.safety.graph_node import GUARD_NODE, deterministic_guard_node
 
 from .analyst_execution import build_analyst_execution_plan
 from .conditional_logic import ConditionalLogic
@@ -160,6 +161,7 @@ class GraphSetup:
         workflow.add_node("Neutral Analyst", neutral_analyst)
         workflow.add_node("Conservative Analyst", conservative_analyst)
         workflow.add_node("Portfolio Manager", portfolio_manager_node)
+        workflow.add_node(GUARD_NODE, deterministic_guard_node)
 
         # The analysts work at the same time; the research debate starts once
         # every one of them has filed its report. The memory log settles past
@@ -196,6 +198,9 @@ class GraphSetup:
                 RISK_ANALYSIS_PATH_MAP,
             )
 
-        workflow.add_edge("Portfolio Manager", END)
+        # FR-05: the Portfolio Manager's rating is a proposal until the
+        # deterministic guard has judged it; the guard is the last node.
+        workflow.add_edge("Portfolio Manager", GUARD_NODE)
+        workflow.add_edge(GUARD_NODE, END)
 
         return workflow
