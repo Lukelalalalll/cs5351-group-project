@@ -57,3 +57,18 @@ jobs:
 
       - name: Ruff check
         run: ruff check src/
+
+  ai-use-log-gate:
+    name: AI-use Log Gate
+    runs-on: ubuntu-latest
+    if: github.event_name == 'pull_request'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Require an AI-use log update with code or prompt changes
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: python3 scripts/check_ai_use_log.py
