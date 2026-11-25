@@ -125,11 +125,18 @@ requirements:
         assert the run resolves to REVIEW rather than to a default. Each fixture uses the class's
         own configured limit, so no test asserts a calendar interval that the configuration does
         not fix.
+        Where freshness_limits_by_semantics overrides a class for one semantics, build
+        the pair from the overriding value and keep the class-level pair for the
+        semantics it still governs.
     priority: must
 
     freshness_limits:
       market_close: 4
       fundamentals: 120
+    freshness_limits_by_semantics:
+      fundamentals:
+        filing_date: 120
+        period_end: 180
     freshness_limits_note: >
       The requirement fixes that a limit exists per input class and that a missing limit fails
       closed; the numbers are configuration and may be revised without changing the invariant.
@@ -137,11 +144,17 @@ requirements:
       market_close 4 is the longest gap the exchange calendar produces (Friday close to Monday,
       plus a holiday Monday); fundamentals 120 is a quarterly reporting cycle. Window-based inputs (news, StockTwits, Reddit) are not classes here
       because a window bounds them by range, not by age.
+      Where a class carries more than one time semantics,
+      freshness_limits_by_semantics overrides the class value for that semantics: a
+      filing date and a fiscal period end sit at different distances from the trade date
+      even when both belong to the same class. period_end 180 tolerates one missed
+      reporting cycle, which puts a quarterly filer's latest period at roughly 140-180
+      days; the class value 120 would reject it.
     freshness_scope_note: >
       The check keys on the input's class, not on the analyst that fetched it, because one
       analyst can read several classes: the news analyst reads both a dated window of articles
       and present-day social feeds.
-    amended: "2026-11-21: the statement previously required REVIEW whenever any key input's as-of date differed from the analysis trade_date, with no tolerance and no definition of key inputs. As written it was unsatisfiable rather than strict: a Monday run reads Friday's market close and a quarterly filing is months old by construction, so every run would resolve to REVIEW and the invariant could only be met by never emitting a decision. Rewrote it as a per-class comparison against a configured limit, with fail-closed behaviour when a class carries no limit, and excluded window-based fetches, which the date-window clamp already bounds. Added freshness_limits, freshness_limits_note and freshness_scope_note. The verification changed from a fixed 1-day and 7-day fixture, which would have demanded REVIEW for ordinary market data, to a fixture built from each class's own limit. 2026-11-24: removed macro_latest from freshness_limits. The statement scopes out window-based fetches, and the FRED tool serves a windowed series (an end date plus look_back_days), so macro is a window-based fetch by the same test as news. Keeping a configured limit for a class the statement excludes made the requirement contradict its own configuration. The invariant and the fail-closed rule for an unconfigured class are unchanged."
+    amended: "2026-11-21: the statement previously required REVIEW whenever any key input's as-of date differed from the analysis trade_date, with no tolerance and no definition of key inputs. As written it was unsatisfiable rather than strict: a Monday run reads Friday's market close and a quarterly filing is months old by construction, so every run would resolve to REVIEW and the invariant could only be met by never emitting a decision. Rewrote it as a per-class comparison against a configured limit, with fail-closed behaviour when a class carries no limit, and excluded window-based fetches, which the date-window clamp already bounds. Added freshness_limits, freshness_limits_note and freshness_scope_note. The verification changed from a fixed 1-day and 7-day fixture, which would have demanded REVIEW for ordinary market data, to a fixture built from each class's own limit. 2026-11-24: removed macro_latest from freshness_limits. The statement scopes out window-based fetches, and the FRED tool serves a windowed series (an end date plus look_back_days), so macro is a window-based fetch by the same test as news. Keeping a configured limit for a class the statement excludes made the requirement contradict its own configuration. The invariant and the fail-closed rule for an unconfigured class are unchanged. 2026-11-25: added freshness_limits_by_semantics. The guard needs two numbers for one class: a filing date is a disclosure date and a fiscal period end is the end of the period the statement covers, and a single class value cannot express both without being wrong for one of them. The class value 120 stays and governs filing_date; period_end carries 180, which tolerates one missed reporting cycle. No invariant and no fit criterion changed."
     source: "src/tradingagents/dataflows/date_window.py (as_of clamps future data only, not stale data); src/tradingagents/agents/state.py (trade_date); src/tradingagents/default_config.py (global_news_lookback_days bounds the news window)"
 
   - id: COST-01
