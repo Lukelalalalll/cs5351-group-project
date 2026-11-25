@@ -127,16 +127,171 @@ entries:
   # Empty: B writes their own entries. Not filled in by A or by an agent.
   - student: B
     role: requirements / architecture
-    tool: null
-    model: null
-    date: null
-    task: null
-    prompt_summary: null
-    agent_produced: null
-    human_decision: null
-    files: []
-    would_trust_again: null
-    note: PENDING — B to complete.
+    tool: OpenCode
+    model: not verified — the model id for these sessions is not recorded in the repo
+    date: 2026-11-17
+    task: >
+      Classify the three changes into requirement ids, then consolidate them into a fixed set.
+    prompt_summary: >
+      Gave the agent notes/three-changes.md and the upstream tree, and asked for candidate
+      requirements with a fit criterion per id. Rejected four rounds: thresholds phrased as
+      "<= the configured value", which restate the framework and can never fail; a requirement
+      that assigned its own author as its verification; and a list of seventeen items with no
+      traceability back to the three changes. Asked for the three obligations it had missed,
+      then for a consolidation to ten ids that are never renumbered or reused.
+    agent_produced: >
+      Ten requirements (FR-01..05, INV-01..03, COST-01, GOV-01) with type, statement, fit
+      criterion (metric / threshold / verification), priority and source. The intermediate
+      rounds are in the transcript byte-identical, including the ids that were later
+      redistributed across the frozen set.
+    human_decision:
+      changed_files:
+        - docs/req/requirements.yaml
+        - docs/req/req-schema.json
+        - notes/three-changes.md
+    would_trust_again: yes
+    note: >
+      The classification was usable only after four rejections, and the failures were all one
+      kind: a criterion that restates the framework rather than the change. The transcript
+      carries a version note saying its intermediate ids do not match the frozen set by
+      number, so a reader comparing the two must not match by position.
+
+  - student: B
+    role: requirements / architecture
+    tool: OpenCode
+    model: not verified — the model id for these sessions is not recorded in the repo
+    date: 2026-11-18
+    task: >
+      Amend COST-01 after the baseline measurement contradicted two of its clauses.
+    prompt_summary: >
+      Gave the ten-run measurement (mean 108901, median 92713, min 80968, max 167483;
+      observed tool_rounds 3-5 against a configured cap of 20; observed tool_calls 12-25
+      because calls run in parallel within a round) and required three changes: delete the
+      unfalsifiable "every observed tool-call count and article count is within those limits"
+      clause rather than reword it, compare the batch mean and median instead of individual
+      runs, and add baseline_median as its own field. Hard constraint: the existing baseline
+      line was written by a teammate and already reviewed, so it had to stay byte-identical.
+    agent_produced: >
+      A diff of the COST-01 block that deleted the clause, replaced the per-run comparison
+      with a ten-run batch comparison on mean and median, and added baseline_median: 92713.
+      The first attempt folded the median into the baseline line instead of adding a field;
+      that was rejected and redone.
+    human_decision:
+      changed_files:
+        - docs/req/requirements.yaml
+    would_trust_again: only-with-changes
+    note: >
+      The one place in D1 where evidence contradicted something I had already written. The
+      measured distribution was bimodal (7 runs at 80968-94687, 3 runs at 146263-167483), so
+      a per-run threshold was flaky and the comparison unit moved to the batch. Annotation 08
+      records the discarded first attempt and states that it is not offered as evidence.
+
+  - student: B
+    role: requirements / architecture
+    tool: OpenCode
+    model: not verified — the model id for these sessions is not recorded in the repo
+    date: 2026-11-21
+    task: >
+      Rewrite INV-03 so it can be satisfied, then revise its configuration twice.
+    prompt_summary: >
+      The original INV-03 required REVIEW whenever any key input's as-of date differed from
+      the trade date, with no tolerance — unsatisfiable, because a Monday run reads Friday's
+      close and a quarterly filing is months old by construction. Asked for a per-class
+      comparison against a configured limit, fail-closed behaviour when a class carries no
+      limit, and window-based fetches excluded because the date-window clamp already bounds
+      them by range. Two later revisions: remove macro_latest, because the FRED tool serves a
+      window and the configuration was carrying a class the statement excluded; and add
+      freshness_limits_by_semantics, because one class can hold two time values whose
+      distances from the trade date differ by an order of magnitude.
+    agent_produced: >
+      The rewritten statement, freshness_limits / freshness_limits_note /
+      freshness_scope_note, and a verification that builds its fixture pair from each class's
+      own limit instead of a fixed 1-day and 7-day interval. The two later revisions were
+      applied by patch scripts, four of which failed before one worked.
+    human_decision:
+      changed_files:
+        - docs/req/requirements.yaml
+    would_trust_again: only-with-changes
+    note: >
+      Three scripts matched nothing: one assumed a two-space indent the file did not use, one
+      anchored a sentence that is wrapped inside a folded block, and one anchored at line start
+      a sentence that sits mid-line. A fourth, applied to the architecture registers, matched
+      too much — it deleted two lines of an adjacent list item and rewrote a table column that
+      was not under change, while printing success. The scripts that worked measured first:
+      read the real indent, allowed \r?\n, matched mid-line, and wrote nothing unless every
+      replacement matched exactly once. Annotations 09-12 record this.
+
+  - student: B
+    role: requirements / architecture
+    tool: OpenCode
+    model: not verified — the model id for these sessions is not recorded in the repo
+    date: 2026-11-25
+    task: >
+      Write the six architecture registers D2 requires.
+    prompt_summary: >
+      Asked for invariants, trace-matrix, memory-design, permission-model,
+      runtime-policy-catalog and evaluation-table, each grounded in the repository rather
+      than in the blueprint. Constraints: every claim must name the file or test that supports
+      it; where a mechanism does not exist the register says so instead of describing the
+      intended design; do not restate the blueprint.
+    agent_produced: >
+      Six documents. invariants.md lists five invariants with mechanism, test and status, and
+      marked the safety guard as not implemented at the time. trace-matrix.md maps each of the
+      ten requirement ids to code, test and status. evaluation-table.md classifies each id into
+      four verification layers and states that only COST-01 has a batch measurement.
+      runtime-policy-catalog.md maps the six D7 gates to what actually enforces them, including
+      one with no mechanism.
+    human_decision:
+      changed_files:
+        - docs/architecture/invariants.md
+        - docs/architecture/trace-matrix.md
+        - docs/architecture/memory-design.md
+        - docs/architecture/permission-model.md
+        - docs/architecture/runtime-policy-catalog.md
+        - docs/architecture/evaluation-table.md
+    would_trust_again: yes
+    note: >
+      The first draft overstated coverage in three places: it counted tests that assert the
+      recording half of INV-03 as if they covered the deciding half, it described the memory
+      design as implemented when three of its five decisions are not, and it called the
+      permission model enforced when two of its rules are review-only. Each was corrected
+      against the repository. The registers were updated twice more afterwards, once when the
+      guard merged (written, not wired) and once when the permission matrix changed.
+
+  - student: B
+    role: requirements / architecture
+    tool: OpenCode
+    model: not verified — the model id for these sessions is not recorded in the repo
+    date: 2026-11-25
+    task: >
+      Move the INV-03 ADR into the architecture directory and keep the permission model in
+      step with the configuration.
+    prompt_summary: >
+      Two maintenance jobs. First: the ADR proposal sat under docs/review/; move it to
+      docs/architecture/adr/003-inv03-input-provenance.md, drop the review banner, set the
+      status to Accepted, link it from the blueprint, and add the decision table for the four
+      states of an input record (not read / read with untrusted time / read with no time / read
+      with trusted time). Second: after the permission matrix was rewritten, bring
+      permission-model.md and runtime-policy-catalog.md back in line — 37 paths, 15 carrying
+      human_approval: always, 3 closed to agents.
+    agent_produced: >
+      The ADR in its final location with the state table, three links from the blueprint, and a
+      permission-model.md rebuilt from permissions.jsonc rather than patched: the path table
+      regenerated against the new matrix, and the fifteen always-paths split into eleven that
+      hold something a requirement depends on and four that hold records which must not be
+      rewritten afterwards.
+    human_decision:
+      changed_files:
+        - docs/architecture/adr/003-inv03-input-provenance.md
+        - architecture-blueprint.md
+        - docs/architecture/permission-model.md
+        - docs/architecture/runtime-policy-catalog.md
+    would_trust_again: yes
+    note: >
+      The permission model had drifted from the configuration in five places, not the two that
+      were reported; rebuilding the table from the source found the rest. The one rule the
+      table cannot express — setup.py belongs to C, but D must ask C for a node change — is
+      stated in prose beside the table because no path rule can encode it.
 
   # ------------------------------------------------------------------ C -----
   # Empty: C writes their own entries. C's core work (#7) and evidence package (#8)
