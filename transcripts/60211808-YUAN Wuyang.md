@@ -523,7 +523,142 @@ valid
 +    amended: "2026-11-18, after the baseline measurement and after PR #2 was merged. Removed the unfalsifiable 'every observed tool-call count and article count is within those limits' clause (observed tool_rounds were 3-5 against a cap of 8, so it held by construction as rounds, while observed tool_calls were 12-25 because calls run in parallel within a round, so it could never hold as calls). Replaced the per-run 'strictly below baseline' clause with a ten-run batch comparison on mean and median because the baseline distribution was bimodal (7 runs at 80968-94687, 3 runs at 146263-167483 with 22-25 tool calls), making individual-run comparison unstable."
 
 
-## Annotations - Session 1
+---
+
+## Session 3 — two configuration revisions to INV-03, and the patch scripts that failed
+
+### Turn 1 — my prompt (removing a class the statement excludes)
+
+Read docs/req/requirements.yaml. Change only the INV-03 entry.
+
+`freshness_limits` carries macro_latest: 45, but the statement already scopes out
+window-based fetches, and the FRED tool serves a window — an end date plus
+look_back_days. By the statement's own test, macro is a window-based fetch, so the
+configuration contradicts the requirement it belongs to.
+
+Remove macro_latest from freshness_limits. Remove the half-sentence that explains it
+from freshness_limits_note ("; macro_latest 45 is a monthly release cycle"). Append a
+paragraph to amended recording why it was removed and what did not change.
+
+Do not touch the statement, the fit criterion, or the other two limits. Show me the diff.
+
+### Turn 1 — agent output
+
+Traceback (most recent call last):
+  File "", line 42, in
+AssertionError: limits -> 0
+
+### Turn 2 — my prompt (the anchor assumed an indentation the file does not use)
+
+Zero matches. Your anchor used two spaces of indentation, and the file may not use that.
+Stop assuming the indentation — find the line with a regex and read the indent it actually
+has.
+
+### Turn 2 — agent output
+
+Traceback (most recent call last):
+  ...
+AssertionError: note -> 0
+
+### Turn 3 — my prompt (the sentence is wrapped inside a folded block)
+
+The note sentence sits inside a YAML folded block and is wrapped across two lines, so a
+single-line anchor cannot match it. Use a regex that allows whitespace between the words
+and DOTALL, and leave the paragraph rewrapped as it was.
+
+### Turn 3 — agent output
+
+limits 1 | note 1 | amended 1
+WRITTEN
+
+### Turn 4 — my prompt (giving one class two numbers)
+
+D's safety/freshness.py keys its limits on (input_class, semantics) and carries two
+numbers for fundamentals: filing_date 120 and period_end 180. The requirement has one
+fundamentals: 120 and cannot express that distinction.
+
+Add an optional field freshness_limits_by_semantics to INV-03. Give fundamentals two
+entries: filing_date 120 and period_end 180. Keep freshness_limits exactly as it is —
+its class value still governs any semantics that is not overridden.
+
+Do not change statement, fit_criterion.metric or fit_criterion.threshold. Add one
+sentence to verification about building the fixture from the overriding value, one
+paragraph to freshness_limits_note explaining what an override means, and one paragraph
+to amended.
+
+### Turn 4 — agent output
+
+Traceback (most recent call last):
+  ...
+AssertionError: by_semantics block -> 0 matches
+ids 10
+limits {'market_close': 4, 'fundamentals': 120}
+by_semantics None
+note has 140-180 False
+verif has override False
+amended 11-25 False
+
+### Turn 5 — my prompt (measure, do not assume)
+
+Still zero, and the four false lines are one failure, not four: the first assert raised
+before the other three ran. Stop guessing indentation — find freshness_limits: with a
+regex, read the indent it actually uses, and build the child block from that indent.
+Also "by age." and "not fix." are mid-line, not at line start, so match them inside the
+line rather than anchoring to the beginning.
+
+If any replacement fails, write nothing at all.
+
+### Turn 5 — agent output
+
+freshness_limits indent = 4
+ok: by_semantics block
+ok: note
+ok: verification
+ok: amended
+WRITTEN
+ids 10
+limits {'market_close': 4, 'fundamentals': 120}
+by_semantics {'fundamentals': {'filing_date': 120, 'period_end': 180}}
+note has 140-180 True
+verif has override True
+amended 11-25 True
+OK: requirements.yaml is valid against req-schema.json (10 requirement(s)).
+
+The committed diff, INV-03 only:
+
+```diff
+@@
+       not fix.
++      Where freshness_limits_by_semantics overrides a class for one semantics, build
++      the pair from the overriding value and keep the class-level pair for the
++      semantics it still governs.
+   priority: must
+   freshness_limits:
+     market_close: 4
+     fundamentals: 120
++  freshness_limits_by_semantics:
++    fundamentals:
++      filing_date: 120
++      period_end: 180
+   freshness_limits_note: >
+@@
+     by age.
++    Where a class carries more than one time semantics,
++    freshness_limits_by_semantics overrides the class value for that semantics: a
++    filing date and a fiscal period end sit at different distances from the trade date
++    even when both belong to the same class. period_end 180 tolerates one missed
++    reporting cycle, which puts a quarterly filer's latest period at roughly 140-180
++    days; the class value 120 would reject it.
+   freshness_scope_note: >
+@@
+   amended: "... The invariant and the fail-closed rule for an unconfigured class are
+-  unchanged."
++  unchanged. 2026-11-25: added freshness_limits_by_semantics. ... No invariant and no
++  fit criterion changed."
+```
+
+
+## Annotations
 
 ### Annotation 01 — Rejected: a criterion that can never fail
 - **When**: minute 22, reviewing COST-01 to COST-04.
@@ -607,3 +742,34 @@ written, and the requirement changed because of it.
   not on a preserved before-and-after pair. The claim that holds is the narrower one:
   the median sits in its own field in the committed file, and the unfalsifiable clause
   is gone. The discarded attempt is not evidence and is not offered as evidence.
+
+
+### Annotation 09 — Rejected: a configured class the statement excludes
+
+- **When**: 2026-11-24, after E reported that the provenance contract tests pass and asked me to read the contract.
+- **What I saw**: `freshness_limits` carried `macro_latest: 45` alongside `market_close: 4` and `fundamentals: 120`.
+- **What it violated**: the statement I had written two days earlier scopes out window-based fetches in its last sentence. The FRED tool takes an end date and `look_back_days` and returns a series — a window, by the same test that excludes news and StockTwits. A requirement whose configuration carries a class its own statement excludes is self-contradicting, and the contradiction is invisible unless someone reads the two halves together.
+- **What I did**: deleted the entry and the note clause that justified it, and recorded the test in `amended` — an end date plus a look-back is a window. The fail-closed rule for an unconfigured class stayed, because removing a class must not quietly turn into "no limit applies".
+
+### Annotation 10 — Rejected: writing the semantic split into the statement
+
+- **When**: 2026-11-25, after D answered that the guard splits fundamentals into a disclosure date and a period end.
+- **What I saw**: one input class carrying two time values whose distances from the trade date differ by an order of magnitude — a filing date is weeks behind, a period end is a quarter behind plus the disclosure lag. One number per class has to be wrong for one of them.
+- **What it violated**: the obvious fix is to name both semantics in the statement. That would put implementation vocabulary into an invariant: the next analyst that reads a new dated source would require editing the statement, and an invariant that changes whenever a data source is added is not an invariant.
+- **What I did**: left the statement, the metric and the threshold untouched, and added the split as an optional configuration field, `freshness_limits_by_semantics`. The rule that becomes part of the requirement is "a class value may be overridden per semantics", not "fundamentals has these two numbers". The numbers stay configuration, which is what the note already claimed they were.
+
+### Annotation 11 — Three patch scripts failed before one worked
+
+- **When**: 2026-11-24 and 2026-11-25, four sessions apart, same file.
+- **What I saw**: the first script asserted `limits -> 0`; the second asserted `note -> 0`; the third asserted `by_semantics block -> 0 matches` and printed four `False` lines that were one failure, not four. The successful runs came only after the script stopped carrying hard-coded anchors and started reading the file's real indent, real line endings, and real line-internal positions.
+- **What it violated**: every failed script matched against text I had seen in a terminal, not against the bytes in the file. Terminal output folds runs of spaces, hides indentation width, and wraps long lines; three separate assumptions — two-space indent, single-line sentence, sentence at line start — were all artifacts of how the text was displayed rather than properties of the file.
+- **What I did**: rewrote each failing script to measure before it edits — read the indent from the line it found, allow `\r?\n`, match mid-line with `[^\r\n]*`, and write nothing if any replacement fails to match exactly once. The last rule matters most: a partially applied edit to a requirements file is worse than no edit, because the YAML still parses and the damage is silent.
+- **What this record is**: these three failures are kept rather than tidied away. A transcript that shows only the diff that worked would misrepresent how much of the work was spent correcting the tool's assumptions about a file it could not see.
+
+### Annotation 12 — Rejected: a replacement that matched past its sentence
+
+- **When**: 2026-11-25, after #34 merged and A asked me to bring four architecture registers in line with it.
+- **What I saw**: the first run reported four `ok` lines and one `FAIL`, and the files it did write had clean diffs. The two that failed were rewritten with a looser pattern, and the second run reported success — but the diff showed three defects: a duplicated `an LLM. an LLM.`, two lines of a different list item deleted (`review_is_not_tradeable` and its continuation), and an INV-03 row whose L2 column had changed from `partial` to `yes` when only the note column was meant to change.
+- **What it violated**: two mistakes, both about scope. The paragraph-boundary pattern `.*?(?=\n\n)` treated a list, whose items are separated by a single newline, as one paragraph, so replacing "this paragraph" deleted the next item. And the table row was matched with `[^\n]*` and replaced wholesale, so a column I had not meant to touch was rewritten from a value I typed rather than from the value that was there.
+- **What I did**: reverted both files, rewrote the pattern to stop at the sentence's full stop rather than at a blank line, and rebuilt the table row by keeping every column except the one under change. The final diff was correct and ready to commit; A took the four registers over instead, so my version was reverted and the committed text is hers.
+- **What this record is**: the fourth failed patch script in two days, and the only one whose failure was silent — it printed success. The previous three matched nothing and wrote nothing; this one matched too much and wrote the wrong thing. A check that every replacement matched exactly once would still have passed here, because every replacement did match once. What it needed was a check on what each replacement consumed, which is the harder property and the one I now look at first whenever a pattern spans more than one line.
