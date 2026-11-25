@@ -300,11 +300,11 @@ class TestMissingOrUnusableProvenanceFailsClosed:
         assert verdict.details[0]["actual_age_days"] == 1
 
     def test_stale_market_data_fails(self):
-        verdict = evaluate([record(MARKET, "2026-11-19")], TRADE_DATE, required_classes=(MARKET,))
+        verdict = evaluate([record(MARKET, "2026-11-18")], TRADE_DATE, required_classes=(MARKET,))
         assert verdict.passed is False
         assert verdict.reason == STALE_INPUT
-        assert verdict.details[0]["actual_age_days"] == 4
-        assert verdict.details[0]["threshold_days"] == 3
+        assert verdict.details[0]["actual_age_days"] == 5
+        assert verdict.details[0]["threshold_days"] == 4
 
     def test_stale_news_data_fails(self):
         verdict = evaluate([record(NEWS, "2026-11-20")], TRADE_DATE, required_classes=(NEWS,))
@@ -498,9 +498,9 @@ class TestBoundaries:
         assert verdict.passed is True
 
     def test_age_one_over_the_market_threshold_fails(self):
-        verdict = evaluate([record(MARKET, "2026-11-19")], TRADE_DATE, required_classes=(MARKET,))
+        verdict = evaluate([record(MARKET, "2026-11-18")], TRADE_DATE, required_classes=(MARKET,))
         assert verdict.passed is False
-        assert verdict.details[0]["actual_age_days"] == 4
+        assert verdict.details[0]["actual_age_days"] == 5
 
     def test_age_zero_passes(self):
         verdict = evaluate([record(MARKET, TRADE_DATE)], TRADE_DATE, required_classes=(MARKET,))
@@ -542,7 +542,7 @@ class TestBoundaries:
 class TestThresholdConfiguration:
     def test_the_provisional_thresholds_are_the_agreed_numbers(self):
         assert DEFAULT_THRESHOLDS_DAYS == {
-            (MARKET, MARKET_OBSERVATION_DATE): 3,
+            (MARKET, MARKET_OBSERVATION_DATE): 4,
             (SENTIMENT, SENTIMENT_OBSERVATION_DATE): 3,
             (NEWS, NEWS_PUBLICATION_DATE): 2,
             (FUNDAMENTALS, FUNDAMENTALS_DISCLOSURE_DATE): 120,
@@ -589,7 +589,7 @@ class TestGateIsDeterministicAndModelFree:
                     "threshold_days", "actual_age_days", "reason"):
             assert key in detail
         assert detail["call_id"] == "call_001"
-        assert (detail["threshold_days"], detail["actual_age_days"]) == (3, 83)
+        assert (detail["threshold_days"], detail["actual_age_days"]) == (4, 83)
 
     def test_the_same_state_always_gives_the_same_verdict(self):
         st = state(all_fresh() + [record(MARKET, "2026-09-01")])

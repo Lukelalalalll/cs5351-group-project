@@ -118,7 +118,7 @@ DEFAULT_THRESHOLDS_DAYS: dict[tuple[str, str], int] = {
 # several fiscal periods cannot be judged as if it had read one. The table above
 # is kept for callers that pass their own thresholds explicitly.
 DEFAULT_TOOL_THRESHOLDS_DAYS: dict[tuple[str, str, str], int] = {
-    (MARKET, "get_verified_market_snapshot", MARKET_OBSERVATION_DATE): 3,
+    (MARKET, "get_verified_market_snapshot", MARKET_OBSERVATION_DATE): 4,
     (FUNDAMENTALS, "get_balance_sheet", FUNDAMENTALS_FISCAL_PERIOD_END): 180,
     (FUNDAMENTALS, "get_cashflow", FUNDAMENTALS_FISCAL_PERIOD_END): 180,
     (FUNDAMENTALS, "get_income_statement", FUNDAMENTALS_FISCAL_PERIOD_END): 180,

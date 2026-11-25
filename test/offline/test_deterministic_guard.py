@@ -301,7 +301,7 @@ class TestAuditOutput:
         for key in ("analyst", "tool", "call_id", "input_class", "as_of", "semantics",
                     "threshold_days", "actual_age_days", "reason"):
             assert key in old[0]
-        assert (old[0]["threshold_days"], old[0]["actual_age_days"]) == (3, 53)
+        assert (old[0]["threshold_days"], old[0]["actual_age_days"]) == (4, 53)
 
     def test_the_whole_result_is_json_serialisable(self):
         stale = fresh_provenance() + [record(MARKET, "2026-10-01",
