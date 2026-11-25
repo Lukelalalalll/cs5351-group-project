@@ -276,8 +276,9 @@ roles:
       - ticker, start_date, end_date (interpolated)
       - pre-fetched news / StockTwits / Reddit blocks (interpolated)
     notes: >-
-      No tools bound; ends with NO_EXTERNAL_TOOLS via the source. Pre-fetched blocks
-      interpolated exactly as in v1.0.
+      No tools bound; the prompt literal ends with the language-instruction slot, and
+      the shared preamble adds `NO_EXTERNAL_TOOLS`. Pre-fetched blocks interpolated
+      exactly as in v1.0.
     tool_binding: []
   bull_researcher:
     source_file: "src/tradingagents/agents/researchers/bull_researcher.py"
