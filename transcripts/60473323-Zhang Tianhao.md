@@ -240,8 +240,8 @@ write "not verified" instead of guessing.
 > The fetch is still running in the background. Meanwhile, gathering the repo facts I need.
 
 The final output was 10 files (+966/−20), including the three `docs/code-governance/` files,
-`.github/PULL_REQUEST_TEMPLATE.md`, `docs/bug-diary.md`, `docs/review-memo.md`,
-`docs/ai-use-log.yaml`, the README rewrite, and small fixes to AGENTS.md and
+`.github/PULL_REQUEST_TEMPLATE.md`, `bug-diary.md`, `review-memo.md`,
+`ai-use-log.yaml`, the README rewrite, and small fixes to AGENTS.md and
 `permissions.jsonc`. Unverified items are written as "not verified" in the text (for example
 the review record for #7, and which commit 269 files would correspond to).
 
@@ -250,7 +250,7 @@ later returned for correction under A-A06.
 **Reason**: the easiest failure in delivery documentation is "writing as if it were fact". I
 required every number and PR number to be traceable to a source in the repository; where it
 cannot be, write "not verified". The agent separated "said in chat" from "checkable via CI /
-command output" in `docs/review-memo.md`; I consider that the most important handling in this
+command output" in `review-memo.md`; I consider that the most important handling in this
 delivery.
 
 ### A-A06 Rejecting the README that described the unbuilt safety guard as done
@@ -349,7 +349,7 @@ the agent had caught itself.
 **My prompt — original instruction excerpt**
 
 ````text
-2) docs/bug-diary.md — append one more entry dated 2026-11-25, about the API tree mistake:
+2) bug-diary.md — append one more entry dated 2026-11-25, about the API tree mistake:
    symptom: the first commit built via the API omitted base_tree, so the branch tree held
    only the 10 new files; reproduction: `git diff --stat` against main showed 315 files
    changed / 55296 deletions; classification: implementation (tooling misuse, caught before
@@ -359,7 +359,7 @@ the agent had caught itself.
    before + new" before creating a PR from a hand-built tree.
 ````
 
-**Agent produced** (excerpt): added the entry to `docs/bug-diary.md` (same day, same format),
+**Agent produced** (excerpt): added the entry to `bug-diary.md` (same day, same format),
 and additionally wrote a second entry, "the README described unbuilt work as done".
 
 **My decision — changed (asked for one, received two)**: accepted the content, but noted it

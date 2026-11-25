@@ -104,9 +104,9 @@ test/live/                  integration tests (real keys; skipped by default)
 docs/req/requirements.yaml  the 10 requirement ids and their fit criteria
 docs/architecture/adr/      ADR 001 (cost), ADR 002 (context), ADR 003 (INV-03)
 docs/code-governance/       structural, verification, and tool constraints
-docs/bug-diary.md           real defects and what invariant was missing
-docs/review-memo.md         the review standard and the merged-PR table
-docs/ai-use-log.yaml        the course AI-use log
+bug-diary.md           real defects and what invariant was missing
+review-memo.md         the review standard and the merged-PR table
+ai-use-log.yaml        the course AI-use log
 docs/status.md              frozen values, changes, open questions
 docs/evidence/              evidence packages (frozen)
 docs/report/  docs/review/  report sections and cross-review artefacts
@@ -181,8 +181,8 @@ The gate design — what each gate must block, and how it is expected to enforce
 - `docs/code-governance/verification-constraints.md` — the test pyramid, CI jobs,
   the flaky loopback test, who may change `test/offline/`.
 - `docs/code-governance/mcp-tool-manifest.md` — permitted tools and secret handling.
-- `docs/review-memo.md` — the review standard and the merged-PR table.
-- `docs/bug-diary.md` — real defects and the invariants they exposed.
+- `review-memo.md` — the review standard and the merged-PR table.
+- `bug-diary.md` — real defects and the invariants they exposed.
 
 ---
 

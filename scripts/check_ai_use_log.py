@@ -1,7 +1,7 @@
 """D7 gate 6: a PR that changes code or prompts must update the AI-use log.
 
 A pull request that touches `src/`, `prompts/`, `AGENTS.md` or `Prompt.md` and
-does not also touch `docs/ai-use-log.yaml` fails this gate. Documentation-only
+does not also touch `ai-use-log.yaml` fails this gate. Documentation-only
 changes are not gated: the course requires the log to record AI-assisted work on
 the product, not on the report itself.
 
@@ -14,7 +14,7 @@ import os
 import subprocess
 import sys
 
-LOG = "docs/ai-use-log.yaml"
+LOG = "ai-use-log.yaml"
 CODE_PREFIXES = ("src/", "prompts/")
 CODE_FILES = ("AGENTS.md", "Prompt.md")
 

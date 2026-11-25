@@ -37,7 +37,7 @@ Update it when you merge something.
 | #11 (merged) | COST-01 baseline moved to the 2026-11-19 batch | Align baseline and After protocol |
 | #12 (merged) | D2 response to C's review; B transcript C-B06 | D2 review response |
 | #13 (merged) | INV-03 per-class freshness rewrite | INV-03 correctness |
-| #15 (merged) | `.github/workflows/ci.yml`, `scripts/validate_requirements.py`, `docs/req/req-schema.json`, `docs/debt-register.md`, `.gitattributes` | E's D3 work: CI/schema/debt register/.gitattributes only; `src/` untouched. |
+| #15 (merged) | `.github/workflows/ci.yml`, `scripts/validate_requirements.py`, `docs/req/req-schema.json`, `debt-register.md`, `.gitattributes` | E's D3 work: CI/schema/debt register/.gitattributes only; `src/` untouched. |
 | #16 (merged) | COST-01 141-row wording | clearer baseline exclusion note |
 | #17 (merged) | 9 ruff fixes; static gate green | clears the src/ lint debt |
 | #18 (merged) | `AGENTS.md`, `Prompt.md`, `.opencode/permissions.jsonc`, `.opencode/rules.md`, `.agent/rules.md` | D3 governance control plane |
