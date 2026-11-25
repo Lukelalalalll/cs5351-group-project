@@ -23,7 +23,7 @@ Update it when you merge something.
 
 | PR | what changed | why |
 |---|---|---|
-| #1 | `docs/req/requirements.yaml` (10 ids), `notes/three-changes.md`, `transcripts/60211808-袁舞扬.md` | D1 baseline |
+| #1 | `docs/req/requirements.yaml` (10 ids), `notes/three-changes.md`, `transcripts/60211808-YUAN Wuyang.md` | D1 baseline |
 | #2 | COST-01 `baseline` field filled with the measured ten-run mean | Workstream C measurement |
 | #3 (superseded by #4) | COST-01 `fit_criterion` rewritten; `baseline_median` and `baseline_observations` added; `amended` records both revisions | the measurement invalidated the original criterion |
 | #4 | COST-01 amendment merged to main | the measurement invalidated the original criterion |
