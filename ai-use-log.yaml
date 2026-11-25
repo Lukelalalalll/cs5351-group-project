@@ -660,16 +660,117 @@ entries:
   # does not exist yet at the time of writing.
   - student: D
     role: safety guard
-    tool: null
-    model: null
-    date: null
-    task: null
-    prompt_summary: null
-    agent_produced: null
-    human_decision: null
-    files: []
-    would_trust_again: null
-    note: PENDING — D to complete.
+    tool: OpenCode
+    model: CS5351/DeepSeek-V4-Flash
+    date: 2026-11-22
+    task: Design the deterministic safety guard architecture and implement INV-01, INV-02 and INV-03.
+    prompt_summary: 'Asked OpenCode to inspect the project, propose an approval-first implementation plan, 
+                     and implement three independent deterministic validation modules seperately.'
+    agent_produced: 'Proposed the implementation structure and generated the three guard modules with corresponding offline test suites.'
+    human_decision: accepted
+    files: 
+      -src/tradingagents/safety/guard.py
+      -src/tradingagents/safety/sizing.py
+      -src/tradingagents/safety/freshness.py     
+    would_trust_again: yes
+    note:  >
+      I required the agent to inspect the project and present a plan before making
+      changes. I reviewed the proposed scope and directed implementation in separate
+      stages rather than allowing unrestricted modifications. The agent reported
+      that all 306 tests passed. This approval-first workflow helped keep the
+      implementation within the agreed deterministic, offline-testable design.
+
+
+
+  - student: D
+    role: safety guard
+    tool: OpenCode
+    model: CS5351/DeepSeek-V4-Flash
+    date: 2026-11-23
+    task: Establish consistent validation output and strengthen exception safety, integrate three guarding logics.
+    prompt_summary: 'Required a unified audit envelope across all guards, robust handling of Mapping.get() exceptions, 
+                     deep-copy isolation in as_dict(), and strict modification boundaries. Integrate guarding logic, fail close when it fail
+                     any one of them.' 
+    agent_produced: Standardized the audit structure, added exception handling and deep-copy behavior, and reported test results.
+                    Integrate logics into deterministic guard.
+    human_decision: changed
+    files: src/tradingagents/safety/freshness.py  
+           src/tradingagents/safety/deterministic.guard.py
+    would_trust_again: only-with-changes
+    note:  >
+      I specified the required output contract and identified two issues that
+      needed targeted fixes: exceptions from Mapping.get() and shallow-copy
+      behaviour in as_dict(). I constrained the agent to the authorised files
+      and required a complete diff rather than accepting a verbal completion
+      report. I also checked the reported test results and retained awareness
+      of the remaining rule_version="" limitation.
+
+
+  - student: D
+    role: safety guard
+    tool: OpenCode
+    model: CS5351/DeepSeek-V4-Flash
+    date: 2026-11-24
+    task: Refine the freshness policy for different data categories and multiple financial reports.
+    prompt_summary: 'Asked whether insider and prediction data should be excluded from age-based freshness checks, 
+                     and clarified that newer financial reports require stricter freshness thresholds than older reports.'
+    agent_produced: 'Confirmed the category distinction and refined the proposed report freshness policy based on temporal distance from trade_date.'
+    human_decision: accepted
+    files: src/tradingagents/safety/freshness.py 
+           src/tradingagents/safety/deterministic_guard.py 
+    would_trust_again: yes
+    note: >
+      I questioned whether all data categories should share the same
+      freshness judgement mechanism, since insider and prediction data
+      have different temporal semantics from ordinary timestamped inputs.
+      I also corrected the agent's initial misunderstanding of the
+      multiple-report threshold policy. My intended rule was that the
+      latest financial report must satisfy the strictest freshness
+      requirement, while older reports may have more relaxed thresholds.
+      This discussion reinforced the need to verify business semantics
+      rather than accepting an initially plausible interpretation.
+
+  - student: D
+    role: safety guard
+    tool: OpenCode
+    model: CS5351/DeepSeek-V4-Flash
+    date: 2026-11-24
+    task: Preserve the intended business semantics of INV-02.
+    prompt_summary: 'Rejected the proposal to extract position sizing from an intermediate structured field 
+                     and required validation against the final rendered Portfolio Manager Executive Summary.'
+    agent_produced: 'Retained the original extraction approach instead of applying the proposed refactoring.'
+    human_decision: accepted
+    files: src/tradingagents/safety/sizing.py
+    would_trust_again: yes
+    note: >
+      I rejected the proposed use of an intermediate structured field because
+      it did not match the intended validation target. The guard was supposed
+      to check the final decision-facing output, not merely an earlier
+      representation of the proposed position sizing. I had already rejected
+      this direction in earlier interactions, so I explicitly restated the
+      business requirement before allowing implementation to proceed.
+
+
+  - student: D
+    role: safety guard
+    tool: OpenCode
+    model: CS5351/DeepSeek-V4-Flash
+    date: 2026-11-25
+    task: Review integration consistency between C's provenance interface and D's freshness validator.
+    prompt_summary: 'Asked whether insider and prediction data should be excluded from age-based freshness checks, 
+                    and clarified that newer financial reports require stricter freshness thresholds than older reports.'
+    agent_produced: 'Confirmed the category distinction and refined the proposed report freshness policy based on temporal distance from trade_date.'
+    human_decision: changed
+    files: src/tradingagents/safety/refreshness.py
+    would_trust_again: only-with-changes
+    note:  >
+      I used the analysis to identify an integration risk between two workstreams.
+      The agent found that C's market_close and latest_trading_row vocabulary
+      did not match the values accepted by D's freshness validator. I required
+      the investigation to remain read-only and distinguished evidence from
+      assumptions because PR #21 was inaccessible at the time. The findings
+      were useful for team-level coordination, but the interface changes
+      required further agreement rather than unilateral modification by D.
 
   # ------------------------------------------------------------------ E -----
   - student: E
