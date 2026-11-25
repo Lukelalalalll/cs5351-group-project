@@ -234,20 +234,20 @@ def evaluate_guard(state: object) -> DeterministicGuardResult:
         try:
             rating = state.get(_KEY_RATING)
             decision = state.get(_KEY_DECISION)
-            provenance = state.get(_KEY_PROVENANCE)
-            trade_date = state.get(_KEY_TRADE_DATE)
+            # provenance = state.get(_KEY_PROVENANCE)
+            # trade_date = state.get(_KEY_TRADE_DATE)
         except Exception as exc:  # noqa: BLE001 — a broken mapping must not crash the gate
             # Which key raised is unknown, so every extracted value is treated as
             # absent and the state is not handed to the freshness check at all.
             # All three checks are then recorded as execution errors: the gate
             # could not read the run, which is not a verdict about the input.
-            rating = decision = provenance = trade_date = None
+            rating = decision = None
             state = None
             extraction_error = exc
         else:
             extraction_error = None
     else:
-        rating = decision = provenance = trade_date = None
+        rating = decision = None
         state = None
         extraction_error = None
 
@@ -288,12 +288,14 @@ def evaluate_guard(state: object) -> DeterministicGuardResult:
 
     passed = all(checks[name]["passed"] for name in CHECK_ORDER)
 
-    if passed:
-        # INV-01 published the rating unchanged when it passed; read it back
-        # from its own entry rather than from a local, so nothing outside the
-        # collected evidence decides what is published.
-        final_rating = checks[CHECK_INV01]["details"]["rating"]
-    else:
-        final_rating = RATING_REVIEW
+    # INV-01 published the rating unchanged when it passed; read it back
+    # from its own entry rather than from a local, so nothing outside the
+    # collected evidence decides what is published.
+
+    final_rating = (
+        checks[CHECK_INV01]["details"]["rating"]
+        if passed
+        else RATING_REVIEW
+    )
 
     return DeterministicGuardResult(passed=passed, final_rating=final_rating, checks=checks)

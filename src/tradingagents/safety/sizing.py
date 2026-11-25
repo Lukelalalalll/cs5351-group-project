@@ -265,18 +265,24 @@ def _percent_sentences(span: str) -> tuple[list[str], bool]:
                 deferral = True
             continue
         mentions_position = _POSITION_CONTEXT_RE.search(sentence) is not None
-        if _DEFERRAL_RE.search(sentence):
-            # Deferral only means "a second, different total" when it is not the
-            # size clause's own exit: "Enter 5% of the portfolio, then exit if it
-            # falls 3%" states one size. Otherwise it is a split — "Add another
-            # 8% on the breakout", "scaling to 12% on strength".
-            if not (
+        if _DEFERRAL_RE.search(sentence) and not (
                 mentions_position
                 and _SIZE_COMMITMENT_RE.search(sentence)
                 and _size_clause_is_whole(sentence)
-            ):
-                deferral = True
-                continue
+        ):
+            deferral = True
+            continue
+
+        if (
+                _DEFERRAL_RE.search(sentence)
+                and not (
+                mentions_position
+                and _SIZE_COMMITMENT_RE.search(sentence)
+                and _size_clause_is_whole(sentence)
+        )
+        ):
+            deferral = True
+            continue
         if not mentions_position:
             continue
         if _PERCENT_POSITION_RE.search(sentence):
